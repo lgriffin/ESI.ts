@@ -212,6 +212,60 @@ Feature: Log redaction
       Then the global logger shall receive only the "warn" line 'token response {"access_token":"[REDACTED]","token_type":"Bearer"}'
       And no logged line shall contain "a-77e1"
 
+    Scenario: An empty access token in a JSON body is logged as written
+      Given the global logger is a recording logger
+      When the application logs 'token response {"access_token":"","token_type":"Bearer"}' at level "warn" through the library
+      Then the global logger shall receive only the "warn" line 'token response {"access_token":"","token_type":"Bearer"}'
+
+  @sec-P3
+  Rule: When the application logs a sensitive parameter whose value holds a question mark through the library's log functions, the global logger shall receive the line with the whole value replaced by [REDACTED], up to the first question mark that starts a parameter of its own.
+    A token is opaque text and can hold a `?`. Stopping the value at the
+    first `?` would log the rest of the token. A `?` followed by a
+    `name=` starts a new parameter instead, so a sensitive parameter after
+    it is still found and redacted on its own.
+
+    Scenario: A token holding a question mark is redacted whole
+      Given the global logger is a recording logger
+      When the application logs "GET /callback?token=ab?cd&page=2" at level "warn" through the library
+      Then the global logger shall receive only the "warn" line "GET /callback?token=%5BREDACTED%5D&page=2"
+      And no logged line shall contain "cd&"
+
+    Scenario: A token holding a question mark and an equals sign is redacted whole
+      Given the global logger is a recording logger
+      When the application logs "GET /callback?token=ab?=cd&page=2" at level "warn" through the library
+      Then the global logger shall receive only the "warn" line "GET /callback?token=%5BREDACTED%5D&page=2"
+
+    Scenario: A token ending in a question mark is redacted with it
+      Given the global logger is a recording logger
+      When the application logs "GET /callback?token=ab?&page=2" at level "warn" through the library
+      Then the global logger shall receive only the "warn" line "GET /callback?token=%5BREDACTED%5D&page=2"
+
+    Scenario: A question mark that starts a parameter ends the token
+      Given the global logger is a recording logger
+      When the application logs "GET /login?token=ab?code=c0de&page=2" at level "warn" through the library
+      Then the global logger shall receive only the "warn" line "GET /login?token=%5BREDACTED%5D?code=%5BREDACTED%5D&page=2"
+      And no logged line shall contain "c0de"
+
+  @sec-P3
+  Rule: When the application logs a form body inside a JSON string through the library's log functions, the global logger shall receive the line with the credential redacted and the backslash that escapes the string's closing quote kept.
+    A form body logged inside JSON ends at an escaped quote, so the
+    credential's value ends in the backslash that escapes it. Redacting
+    that backslash would turn the escaped quote into a closing one and
+    break the JSON. An even run of backslashes is complete escapes that
+    belong to the value, so it is redacted with the value.
+
+    Scenario: The backslash before an escaped quote is kept
+      Given the global logger is a recording logger
+      When the application logs 'body {"form":"grant_type=refresh_token&refresh_token=r-1\" sent"}' at level "warn" through the library
+      Then the global logger shall receive only the "warn" line 'body {"form":"grant_type=refresh_token&refresh_token=%5BREDACTED%5D\" sent"}'
+      And no logged line shall contain "r-1"
+
+    Scenario: An escaped backslash at the end of the value is redacted with it
+      Given the global logger is a recording logger
+      When the application logs 'body {"form":"grant_type=refresh_token&refresh_token=r-1\\"}' at level "warn" through the library
+      Then the global logger shall receive only the "warn" line 'body {"form":"grant_type=refresh_token&refresh_token=%5BREDACTED%5D"}'
+      And no logged line shall contain "r-1"
+
   Rule: When the application logs a line with an empty context through the library's log functions, the global logger shall receive that line without a context.
     An empty object adds nothing to a line, and a structured sink would
     write it as an empty field. `ILogger` promises a logger never receives
