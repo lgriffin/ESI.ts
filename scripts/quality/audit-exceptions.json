@@ -2,13 +2,6 @@
   "_comment": "Advisories reviewed and accepted as known risk. Keyed by GHSA id. Every entry needs a reason and an expires date (YYYY-MM-DD) so acceptance is revisited rather than becoming permanent. An expired entry is a hard failure, not a silent pass — renew it deliberately or fix the advisory. An entry with \"devOnly\": true stops being accepted by --check once a production dependency reaches the advisory (npm audit --omit=dev). Consumed by scripts/quality/audit-check.ts.",
   "exceptions": [
     {
-      "ghsa": "GHSA-vwc7-r8mq-g2x9",
-      "package": "adm-zip",
-      "severity": "moderate",
-      "reason": "No upstream fix exists: 0.6.0 is the latest release and is still affected, so npm's only offered remedy is a downgrade to 0.5.8 (giving up ~10 releases of fixes for a moderate issue). Exposure is limited — adm-zip is a devDependency and an optional peer dependency, so it is never installed for package consumers; ./sde only reads entries from it (SdeDataProvider.fromZip), and the vulnerable extractAllTo call is reached only from scripts/sde/sde-ingest.ts, a maintainer-run script operating on the official CCP SDE archive fetched over HTTPS.",
-      "expires": "2026-12-09"
-    },
-    {
       "ghsa": "GHSA-vfj7-8cjw-p6xm",
       "package": "braces",
       "severity": "high",
@@ -46,6 +39,14 @@
       "severity": "high",
       "reason": "No upstream fix exists: picomatch 4.0.7 is the latest release and every version up to it is affected (ReDoS through single-branch repeated extglobs); npm's only offered remedies are downgrades (jest 30.2, knip 3, lint-staged 16.3, tsup 8.2, tsd 0.11, typescript-eslint 8.47.0). It reaches this repo only through devDependencies never installed for package consumers (npm audit --omit=dev is clean): jest's haste map and watch tooling, ts-jest, knip, lint-staged, tsup and typescript-eslint via tinyglobby/fdir, tsd via globby/fast-glob/micromatch, and @parcel/watcher. Every pattern they compile comes from this repo's own checked-in configs, scripts and staged file paths, so no attacker-controlled extglob reaches the matcher. Revisit when picomatch ships a fix.",
       "expires": "2027-02-18",
+      "devOnly": true
+    },
+    {
+      "ghsa": "GHSA-c859-jr93-m5j4",
+      "package": "minimatch",
+      "severity": "moderate",
+      "reason": "Fixed only in minimatch 11 (package.json overrides move every other copy to 11.0.10). typedoc 0.28.20 (the latest) is the exception: it calls Minimatch.prototype.matchOne, which minimatch 11 removed, so overrides pin typedoc's own copy to 10.2.6, the last 10.x release, which is still affected. typedoc is a devDependency never installed for package consumers, and the only patterns it compiles are this repo's own typedoc.json entry points and excludes; nothing passes attacker-controlled text through minimatch.escape(). Revisit when typedoc supports minimatch 11, together with GHSA-g3hv-75wg-m249.",
+      "expires": "2027-03-02",
       "devOnly": true
     }
   ]
