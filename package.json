@@ -94,10 +94,10 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup && tsc --emitDeclarationOnly && node scripts/package/esm-declarations.cjs",
-    "typecheck": "tsc --noEmit",
-    "typecheck:examples": "tsc -p tsconfig.examples.json",
-    "typecheck:scripts": "tsc -p tsconfig.scripts.json",
+    "build": "tsup && node node_modules/typescript7/bin/tsc --emitDeclarationOnly && node scripts/package/esm-declarations.cjs",
+    "typecheck": "node node_modules/typescript7/bin/tsc --noEmit",
+    "typecheck:examples": "node node_modules/typescript7/bin/tsc -p tsconfig.examples.json",
+    "typecheck:scripts": "node node_modules/typescript7/bin/tsc -p tsconfig.scripts.json",
     "typecheck:isolated": "ts-node scripts/package/isolated-declarations.ts",
     "examples:nightly": "ts-node scripts/docs/examples-nightly.ts",
     "help": "ts-node scripts/quality/npm-help.ts",
@@ -400,7 +400,8 @@
     "tsup": "^9.0.0",
     "typedoc": "^0.28.18",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.71.1"
+    "typescript-eslint": "^8.71.1",
+    "typescript7": "npm:typescript@^7.0.2"
   },
   "peerDependencies": {
     "adm-zip": ">=0.4.11",

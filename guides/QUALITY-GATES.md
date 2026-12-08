@@ -739,13 +739,17 @@ The same "explicit, reasoned exception" pattern appears in ten more places:
 
 `npm run help` prints the scripts grouped by intent and accepts a keyword (`npm run help -- wallet`). The tables below list every script in `package.json` except the two large families, which are summarised.
 
+### Two TypeScript versions
+
+The repository installs two compilers. `typescript` (6.x) is the one every tool loads through `require('typescript')`: ts-jest, typescript-eslint, typedoc, ts-node, Stryker's TypeScript checker, and the scripts that use the compiler API. TypeScript 7, the native compiler, publishes no such API, so it is installed as the `typescript7` alias and runs only as a command: `typecheck`, `typecheck:examples`, `typecheck:scripts` and the declaration emit in `build`. It produces the same diagnostics and byte-identical `.d.ts` files as 6.0, about three times faster. Both packages ship a `tsc` binary and npm links the 6.x one, so scripts call TypeScript 7 as `node node_modules/typescript7/bin/tsc`; a bare `npx tsc` is TypeScript 6. The full move, and dropping the Dependabot ignore on `typescript >=7`, waits for those tools to support TypeScript 7 (#562).
+
 ### Build and static checks
 
 | Script                    | Runs                                                                                                                         |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `build`                   | `tsup` then `tsc --emitDeclarationOnly`                                                                                      |
-| `typecheck`               | `tsc --noEmit`                                                                                                               |
-| `typecheck:scripts`       | `tsc -p tsconfig.scripts.json`: `scripts/` the way ts-node runs them                                                         |
+| `build`                   | `tsup` then TypeScript 7 `tsc --emitDeclarationOnly`                                                                         |
+| `typecheck`               | TypeScript 7 `tsc --noEmit` (see [Two TypeScript versions](#two-typescript-versions))                                        |
+| `typecheck:scripts`       | TypeScript 7 `tsc -p tsconfig.scripts.json`: `scripts/` the way ts-node runs them                                            |
 | `lint` / `lint:fix`       | ESLint over `src`, `tests` and `scripts` (relaxations declared in `eslint.config.mjs`)                                       |
 | `lint:ratchet`            | `lint` that also fails when warnings per file and rule exceed `config/eslint/warning-baseline.json`; `-- --update` lowers it |
 | `lint:bdd-seam`           | ESLint over `tests/bdd` with only the transport-seam rule (`config/eslint/bdd-seam.rules.cjs`)                               |
