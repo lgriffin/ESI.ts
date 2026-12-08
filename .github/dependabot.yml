@@ -38,7 +38,9 @@ updates:
       # require('typescript') API, which ts-jest, typescript-eslint, typedoc,
       # ts-node, Stryker's checker and our own scripts load. TypeScript 7 runs
       # beside it as the `typescript7` alias (typecheck and declaration emit).
-      # Tracked in #562: drop this once those tools accept 7.
+      # Dependabot skips npm aliases, so bump `typescript7` by hand
+      # (`npm update typescript7`). Tracked in #562: drop this once those tools
+      # accept 7.
       - dependency-name: typescript
         versions:
           - '>=7.0.0'
