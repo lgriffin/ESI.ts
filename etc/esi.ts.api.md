@@ -27,7 +27,7 @@ export type AccessListAllianceMember = z.infer<typeof AccessListAllianceMemberSc
 // @public (undocumented)
 const AccessListAllianceMemberSchema: z.ZodObject<{
     alliance_id: z.ZodNumber;
-    access: z.ZodType<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown>>;
+    access: z.ZodType<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown>>;
 }, z.core.$loose>;
 
 // @public (undocumented)
@@ -36,7 +36,7 @@ export type AccessListCharacterMember = z.infer<typeof AccessListCharacterMember
 // @public (undocumented)
 const AccessListCharacterMemberSchema: z.ZodObject<{
     character_id: z.ZodNumber;
-    access: z.ZodType<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown>>;
+    access: z.ZodType<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown>>;
 }, z.core.$loose>;
 
 // @public (undocumented)
@@ -45,7 +45,7 @@ export type AccessListCorporationMember = z.infer<typeof AccessListCorporationMe
 // @public (undocumented)
 const AccessListCorporationMemberSchema: z.ZodObject<{
     corporation_id: z.ZodNumber;
-    access: z.ZodType<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown>>;
+    access: z.ZodType<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown>>;
 }, z.core.$loose>;
 
 // @public (undocumented)
@@ -56,15 +56,15 @@ const AccessListMembershipSchema: z.ZodObject<{
     allow_everyone: z.ZodBoolean;
     alliances: z.ZodArray<z.ZodObject<{
         alliance_id: z.ZodNumber;
-        access: z.ZodType<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown>>;
+        access: z.ZodType<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown>>;
     }, z.core.$loose>>;
     corporations: z.ZodArray<z.ZodObject<{
         corporation_id: z.ZodNumber;
-        access: z.ZodType<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown>>;
+        access: z.ZodType<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown>>;
     }, z.core.$loose>>;
     characters: z.ZodArray<z.ZodObject<{
         character_id: z.ZodNumber;
-        access: z.ZodType<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown>>;
+        access: z.ZodType<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown>>;
     }, z.core.$loose>>;
 }, z.core.$loose>;
 
@@ -77,15 +77,15 @@ const AccessListSchema: z.ZodObject<{
         allow_everyone: z.ZodBoolean;
         alliances: z.ZodArray<z.ZodObject<{
             alliance_id: z.ZodNumber;
-            access: z.ZodType<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown>>;
+            access: z.ZodType<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown>>;
         }, z.core.$loose>>;
         corporations: z.ZodArray<z.ZodObject<{
             corporation_id: z.ZodNumber;
-            access: z.ZodType<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown>>;
+            access: z.ZodType<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown>>;
         }, z.core.$loose>>;
         characters: z.ZodArray<z.ZodObject<{
             character_id: z.ZodNumber;
-            access: z.ZodType<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Allowed" | "Blocked" | "Manager" | "Admin", unknown>>;
+            access: z.ZodType<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Admin" | "Allowed" | "Blocked" | "Manager" | "Unspecified" | (string & {}), unknown>>;
         }, z.core.$loose>>;
     }, z.core.$loose>;
 }, z.core.$loose>;
@@ -165,7 +165,7 @@ const AllianceContactLabelSchema: z.ZodObject<{
 // @public (undocumented)
 const AllianceContactSchema: z.ZodObject<{
     contact_id: z.ZodNumber;
-    contact_type: z.ZodType<(string & {}) | "character" | "corporation" | "alliance", unknown, z.core.$ZodTypeInternals<(string & {}) | "character" | "corporation" | "alliance", unknown>>;
+    contact_type: z.ZodType<"alliance" | "character" | "corporation" | (string & {}), unknown, z.core.$ZodTypeInternals<"alliance" | "character" | "corporation" | (string & {}), unknown>>;
     standing: z.ZodNumber;
     label_ids: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
 }, z.core.$loose>;
@@ -672,7 +672,7 @@ export type CalendarEventAttendee = z.infer<typeof CalendarEventAttendeeSchema>;
 // @public
 const CalendarEventAttendeeSchema: z.ZodObject<{
     character_id: z.ZodOptional<z.ZodNumber>;
-    event_response: z.ZodOptional<z.ZodType<(string & {}) | "declined" | "not_responded" | "accepted" | "tentative", unknown, z.core.$ZodTypeInternals<(string & {}) | "declined" | "not_responded" | "accepted" | "tentative", unknown>>>;
+    event_response: z.ZodOptional<z.ZodType<"accepted" | "declined" | "not_responded" | "tentative" | (string & {}), unknown, z.core.$ZodTypeInternals<"accepted" | "declined" | "not_responded" | "tentative" | (string & {}), unknown>>>;
 }, z.core.$loose>;
 
 // @public (undocumented)
@@ -686,7 +686,7 @@ const CalendarEventDetailSchema: z.ZodObject<{
     text: z.ZodString;
     owner_id: z.ZodNumber;
     owner_name: z.ZodString;
-    owner_type: z.ZodType<(string & {}) | "faction" | "character" | "corporation" | "alliance" | "eve_server", unknown, z.core.$ZodTypeInternals<(string & {}) | "faction" | "character" | "corporation" | "alliance" | "eve_server", unknown>>;
+    owner_type: z.ZodType<"alliance" | "character" | "corporation" | "eve_server" | "faction" | (string & {}), unknown, z.core.$ZodTypeInternals<"alliance" | "character" | "corporation" | "eve_server" | "faction" | (string & {}), unknown>>;
     duration: z.ZodNumber;
     importance: z.ZodNumber;
     response: z.ZodString;
@@ -698,7 +698,7 @@ const CalendarEventSchema: z.ZodObject<{
     event_date: z.ZodOptional<z.ZodString>;
     title: z.ZodOptional<z.ZodString>;
     importance: z.ZodOptional<z.ZodNumber>;
-    event_response: z.ZodOptional<z.ZodType<(string & {}) | "declined" | "not_responded" | "accepted" | "tentative", unknown, z.core.$ZodTypeInternals<(string & {}) | "declined" | "not_responded" | "accepted" | "tentative", unknown>>>;
+    event_response: z.ZodOptional<z.ZodType<"accepted" | "declined" | "not_responded" | "tentative" | (string & {}), unknown, z.core.$ZodTypeInternals<"accepted" | "declined" | "not_responded" | "tentative" | (string & {}), unknown>>>;
 }, z.core.$loose>;
 
 // @public (undocumented)
@@ -731,7 +731,7 @@ const CharacterAssetSchema: z.ZodObject<{
     type_id: z.ZodNumber;
     quantity: z.ZodNumber;
     location_id: z.ZodNumber;
-    location_type: z.ZodType<(string & {}) | "other" | "solar_system" | "station" | "item", unknown, z.core.$ZodTypeInternals<(string & {}) | "other" | "solar_system" | "station" | "item", unknown>>;
+    location_type: z.ZodType<"item" | "other" | "solar_system" | "station" | (string & {}), unknown, z.core.$ZodTypeInternals<"item" | "other" | "solar_system" | "station" | (string & {}), unknown>>;
     location_flag: z.ZodString;
     is_singleton: z.ZodBoolean;
     is_blueprint_copy: z.ZodOptional<z.ZodBoolean>;
@@ -812,7 +812,7 @@ export type CharacterFleetInfo = z.infer<typeof CharacterFleetInfoSchema>;
 const CharacterFleetInfoSchema: z.ZodObject<{
     fleet_id: z.ZodNumber;
     fleet_boss_id: z.ZodNumber;
-    role: z.ZodType<(string & {}) | "fleet_commander" | "wing_commander" | "squad_commander" | "squad_member", unknown, z.core.$ZodTypeInternals<(string & {}) | "fleet_commander" | "wing_commander" | "squad_commander" | "squad_member", unknown>>;
+    role: z.ZodType<"fleet_commander" | "squad_commander" | "squad_member" | "wing_commander" | (string & {}), unknown, z.core.$ZodTypeInternals<"fleet_commander" | "squad_commander" | "squad_member" | "wing_commander" | (string & {}), unknown>>;
     squad_id: z.ZodNumber;
     wing_id: z.ZodNumber;
 }, z.core.$loose>;
@@ -859,7 +859,7 @@ const CharacterInfoSchema: z.ZodObject<{
     ancestry_id: z.ZodOptional<z.ZodNumber>;
     bloodline_id: z.ZodNumber;
     race_id: z.ZodNumber;
-    gender: z.ZodType<(string & {}) | "male" | "female", unknown, z.core.$ZodTypeInternals<(string & {}) | "male" | "female", unknown>>;
+    gender: z.ZodType<"female" | "male" | (string & {}), unknown, z.core.$ZodTypeInternals<"female" | "male" | (string & {}), unknown>>;
     security_status: z.ZodOptional<z.ZodNumber>;
     title: z.ZodOptional<z.ZodString>;
     corporation_title: z.ZodOptional<z.ZodString>;
@@ -899,7 +899,7 @@ const CharacterMarketOrderHistorySchema: z.ZodObject<{
     duration: z.ZodNumber;
     issued: z.ZodString;
     range: z.ZodString;
-    state: z.ZodType<(string & {}) | "cancelled" | "expired", unknown, z.core.$ZodTypeInternals<(string & {}) | "cancelled" | "expired", unknown>>;
+    state: z.ZodType<"cancelled" | "expired" | (string & {}), unknown, z.core.$ZodTypeInternals<"cancelled" | "expired" | (string & {}), unknown>>;
     escrow: z.ZodOptional<z.ZodNumber>;
 }, z.core.$loose>;
 
@@ -1968,7 +1968,7 @@ export type CharacterSkinrComponents = z.infer<typeof CharacterSkinrComponentsSc
 const CharacterSkinrComponentsSchema: z.ZodObject<{
     licenses: z.ZodArray<z.ZodObject<{
         component_id: z.ZodNumber;
-        type: z.ZodType<(string & {}) | "pattern" | "nanocoating", unknown, z.core.$ZodTypeInternals<(string & {}) | "pattern" | "nanocoating", unknown>>;
+        type: z.ZodType<"nanocoating" | "pattern" | (string & {}), unknown, z.core.$ZodTypeInternals<"nanocoating" | "pattern" | (string & {}), unknown>>;
         runs: z.ZodObject<{
             remaining: z.ZodOptional<z.ZodNumber>;
             unlimited: z.ZodOptional<z.ZodBoolean>;
@@ -2369,12 +2369,12 @@ export type CloneInfo = z.infer<typeof CloneInfoSchema>;
 const CloneInfoSchema: z.ZodObject<{
     home_location: z.ZodOptional<z.ZodObject<{
         location_id: z.ZodOptional<z.ZodNumber>;
-        location_type: z.ZodOptional<z.ZodType<(string & {}) | "station" | "structure", unknown, z.core.$ZodTypeInternals<(string & {}) | "station" | "structure", unknown>>>;
+        location_type: z.ZodOptional<z.ZodType<"station" | "structure" | (string & {}), unknown, z.core.$ZodTypeInternals<"station" | "structure" | (string & {}), unknown>>>;
     }, z.core.$loose>>;
     jump_clones: z.ZodArray<z.ZodObject<{
         jump_clone_id: z.ZodNumber;
         location_id: z.ZodNumber;
-        location_type: z.ZodType<(string & {}) | "station" | "structure", unknown, z.core.$ZodTypeInternals<(string & {}) | "station" | "structure", unknown>>;
+        location_type: z.ZodType<"station" | "structure" | (string & {}), unknown, z.core.$ZodTypeInternals<"station" | "structure" | (string & {}), unknown>>;
         implants: z.ZodArray<z.ZodNumber>;
         name: z.ZodOptional<z.ZodString>;
     }, z.core.$loose>>;
@@ -2495,7 +2495,7 @@ const ContactNotificationSchema: z.ZodObject<{
 // @public (undocumented)
 const ContactSchema: z.ZodObject<{
     contact_id: z.ZodNumber;
-    contact_type: z.ZodType<(string & {}) | "faction" | "character" | "corporation" | "alliance", unknown, z.core.$ZodTypeInternals<(string & {}) | "faction" | "character" | "corporation" | "alliance", unknown>>;
+    contact_type: z.ZodType<"alliance" | "character" | "corporation" | "faction" | (string & {}), unknown, z.core.$ZodTypeInternals<"alliance" | "character" | "corporation" | "faction" | (string & {}), unknown>>;
     standing: z.ZodNumber;
     label_ids: z.ZodOptional<z.ZodArray<z.ZodNumber>>;
     is_blocked: z.ZodOptional<z.ZodBoolean>;
@@ -2554,7 +2554,7 @@ const ContainerLogSchema: z.ZodObject<{
     location_id: z.ZodNumber;
     location_flag: z.ZodString;
     action: z.ZodString;
-    password_type: z.ZodOptional<z.ZodType<(string & {}) | "config" | "general", unknown, z.core.$ZodTypeInternals<(string & {}) | "config" | "general", unknown>>>;
+    password_type: z.ZodOptional<z.ZodType<"config" | "general" | (string & {}), unknown, z.core.$ZodTypeInternals<"config" | "general" | (string & {}), unknown>>>;
     type_id: z.ZodOptional<z.ZodNumber>;
     quantity: z.ZodOptional<z.ZodNumber>;
     old_config_bitmask: z.ZodOptional<z.ZodNumber>;
@@ -2600,11 +2600,11 @@ const ContractSchema: z.ZodObject<{
     acceptor_id: z.ZodNumber;
     start_location_id: z.ZodOptional<z.ZodNumber>;
     end_location_id: z.ZodOptional<z.ZodNumber>;
-    type: z.ZodType<(string & {}) | "unknown" | "item_exchange" | "auction" | "courier" | "loan", unknown, z.core.$ZodTypeInternals<(string & {}) | "unknown" | "item_exchange" | "auction" | "courier" | "loan", unknown>>;
-    status: z.ZodType<(string & {}) | "cancelled" | "outstanding" | "in_progress" | "finished_issuer" | "finished_contractor" | "finished" | "rejected" | "failed" | "deleted" | "reversed", unknown, z.core.$ZodTypeInternals<(string & {}) | "cancelled" | "outstanding" | "in_progress" | "finished_issuer" | "finished_contractor" | "finished" | "rejected" | "failed" | "deleted" | "reversed", unknown>>;
+    type: z.ZodType<"auction" | "courier" | "item_exchange" | "loan" | "unknown" | (string & {}), unknown, z.core.$ZodTypeInternals<"auction" | "courier" | "item_exchange" | "loan" | "unknown" | (string & {}), unknown>>;
+    status: z.ZodType<"cancelled" | "deleted" | "failed" | "finished" | "finished_contractor" | "finished_issuer" | "in_progress" | "outstanding" | "rejected" | "reversed" | (string & {}), unknown, z.core.$ZodTypeInternals<"cancelled" | "deleted" | "failed" | "finished" | "finished_contractor" | "finished_issuer" | "in_progress" | "outstanding" | "rejected" | "reversed" | (string & {}), unknown>>;
     title: z.ZodOptional<z.ZodString>;
     for_corporation: z.ZodBoolean;
-    availability: z.ZodType<(string & {}) | "corporation" | "alliance" | "public" | "personal", unknown, z.core.$ZodTypeInternals<(string & {}) | "corporation" | "alliance" | "public" | "personal", unknown>>;
+    availability: z.ZodType<"alliance" | "corporation" | "personal" | "public" | (string & {}), unknown, z.core.$ZodTypeInternals<"alliance" | "corporation" | "personal" | "public" | (string & {}), unknown>>;
     date_issued: z.ZodString;
     date_expired: z.ZodString;
     date_accepted: z.ZodOptional<z.ZodString>;
@@ -2845,22 +2845,22 @@ export type CorporationIndustryJob = z.infer<typeof CorporationIndustryJobSchema
 
 // @public
 const CorporationIndustryJobSchema: z.ZodObject<{
-    status: z.ZodType<(string & {}) | "active" | "cancelled" | "delivered" | "paused" | "ready" | "reverted", unknown, z.core.$ZodTypeInternals<(string & {}) | "active" | "cancelled" | "delivered" | "paused" | "ready" | "reverted", unknown>>;
-    runs: z.ZodNumber;
-    start_date: z.ZodString;
-    facility_id: z.ZodNumber;
-    duration: z.ZodNumber;
     job_id: z.ZodNumber;
     installer_id: z.ZodNumber;
+    facility_id: z.ZodNumber;
     activity_id: z.ZodNumber;
     blueprint_id: z.ZodNumber;
     blueprint_type_id: z.ZodNumber;
     blueprint_location_id: z.ZodNumber;
     output_location_id: z.ZodNumber;
+    runs: z.ZodNumber;
     cost: z.ZodOptional<z.ZodNumber>;
     licensed_runs: z.ZodOptional<z.ZodNumber>;
     probability: z.ZodOptional<z.ZodNumber>;
     product_type_id: z.ZodOptional<z.ZodNumber>;
+    status: z.ZodType<"active" | "cancelled" | "delivered" | "paused" | "ready" | "reverted" | (string & {}), unknown, z.core.$ZodTypeInternals<"active" | "cancelled" | "delivered" | "paused" | "ready" | "reverted" | (string & {}), unknown>>;
+    duration: z.ZodNumber;
+    start_date: z.ZodString;
     end_date: z.ZodString;
     pause_date: z.ZodOptional<z.ZodString>;
     completed_date: z.ZodOptional<z.ZodString>;
@@ -2894,9 +2894,9 @@ const CorporationInfoSchema: z.ZodObject<{
         loyalty_point: z.ZodNumber;
     }, z.core.$loose>>;
     war_eligible: z.ZodOptional<z.ZodBoolean>;
-    friendly_fire: z.ZodOptional<z.ZodType<(string & {}) | "legal" | "illegal", unknown, z.core.$ZodTypeInternals<(string & {}) | "legal" | "illegal", unknown>>>;
-    state: z.ZodOptional<z.ZodType<"closed" | (string & {}) | "active", unknown, z.core.$ZodTypeInternals<"closed" | (string & {}) | "active", unknown>>>;
-    type: z.ZodOptional<z.ZodType<(string & {}) | "player_owned" | "npc_owned", unknown, z.core.$ZodTypeInternals<(string & {}) | "player_owned" | "npc_owned", unknown>>>;
+    friendly_fire: z.ZodOptional<z.ZodType<"illegal" | "legal" | (string & {}), unknown, z.core.$ZodTypeInternals<"illegal" | "legal" | (string & {}), unknown>>>;
+    state: z.ZodOptional<z.ZodType<"active" | "closed" | (string & {}), unknown, z.core.$ZodTypeInternals<"active" | "closed" | (string & {}), unknown>>>;
+    type: z.ZodOptional<z.ZodType<"npc_owned" | "player_owned" | (string & {}), unknown, z.core.$ZodTypeInternals<"npc_owned" | "player_owned" | (string & {}), unknown>>>;
     palette: z.ZodOptional<z.ZodObject<{
         main_color: z.ZodString;
         secondary_color: z.ZodOptional<z.ZodString>;
@@ -2914,7 +2914,7 @@ const CorporationIssuedMedalSchema: z.ZodObject<{
     issued_at: z.ZodString;
     issuer_id: z.ZodNumber;
     reason: z.ZodString;
-    status: z.ZodType<(string & {}) | "private" | "public", unknown, z.core.$ZodTypeInternals<(string & {}) | "private" | "public", unknown>>;
+    status: z.ZodType<"private" | "public" | (string & {}), unknown, z.core.$ZodTypeInternals<"private" | "public" | (string & {}), unknown>>;
 }, z.core.$loose>;
 
 // @public (undocumented)
@@ -2939,7 +2939,7 @@ const CorporationMarketOrderHistorySchema: z.ZodObject<{
     duration: z.ZodNumber;
     issued: z.ZodString;
     range: z.ZodString;
-    state: z.ZodType<(string & {}) | "cancelled" | "expired", unknown, z.core.$ZodTypeInternals<(string & {}) | "cancelled" | "expired", unknown>>;
+    state: z.ZodType<"cancelled" | "expired" | (string & {}), unknown, z.core.$ZodTypeInternals<"cancelled" | "expired" | (string & {}), unknown>>;
     escrow: z.ZodOptional<z.ZodNumber>;
 }, z.core.$loose>;
 
@@ -3065,7 +3065,7 @@ const CorporationProjectCursorSchema: z.ZodObject<{
 const CorporationProjectSchema: z.ZodObject<{
     id: z.ZodString;
     name: z.ZodString;
-    state: z.ZodType<(string & {}) | "Unspecified" | "Active" | "Closed" | "Completed" | "Expired" | "Deleted", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Active" | "Closed" | "Completed" | "Expired" | "Deleted", unknown>>;
+    state: z.ZodType<"Active" | "Closed" | "Completed" | "Deleted" | "Expired" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Active" | "Closed" | "Completed" | "Deleted" | "Expired" | "Unspecified" | (string & {}), unknown>>;
     last_modified: z.ZodString;
     progress: z.ZodObject<{
         current: z.ZodNumber;
@@ -3080,7 +3080,7 @@ const CorporationProjectSchema: z.ZodObject<{
         name: z.ZodString;
     }, z.core.$loose>;
     details: z.ZodObject<{
-        career: z.ZodType<(string & {}) | "Unspecified" | "Explorer" | "Industrialist" | "Enforcer" | "Soldier of Fortune", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Explorer" | "Industrialist" | "Enforcer" | "Soldier of Fortune", unknown>>;
+        career: z.ZodType<"Enforcer" | "Explorer" | "Industrialist" | "Soldier of Fortune" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Enforcer" | "Explorer" | "Industrialist" | "Soldier of Fortune" | "Unspecified" | (string & {}), unknown>>;
         created: z.ZodString;
         description: z.ZodString;
         expires: z.ZodOptional<z.ZodString>;
@@ -3118,7 +3118,7 @@ const CorporationProjectsListingSchema: z.ZodObject<{
     projects: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
         name: z.ZodString;
-        state: z.ZodType<(string & {}) | "Unspecified" | "Active" | "Closed" | "Completed" | "Expired" | "Deleted", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Active" | "Closed" | "Completed" | "Expired" | "Deleted", unknown>>;
+        state: z.ZodType<"Active" | "Closed" | "Completed" | "Deleted" | "Expired" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Active" | "Closed" | "Completed" | "Deleted" | "Expired" | "Unspecified" | (string & {}), unknown>>;
         last_modified: z.ZodString;
         progress: z.ZodObject<{
             current: z.ZodNumber;
@@ -3138,7 +3138,7 @@ export type CorporationProjectSummary = z.infer<typeof CorporationProjectSummary
 const CorporationProjectSummarySchema: z.ZodObject<{
     id: z.ZodString;
     name: z.ZodString;
-    state: z.ZodType<(string & {}) | "Unspecified" | "Active" | "Closed" | "Completed" | "Expired" | "Deleted", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Active" | "Closed" | "Completed" | "Expired" | "Deleted", unknown>>;
+    state: z.ZodType<"Active" | "Closed" | "Completed" | "Deleted" | "Expired" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Active" | "Closed" | "Completed" | "Deleted" | "Expired" | "Unspecified" | (string & {}), unknown>>;
     last_modified: z.ZodString;
     progress: z.ZodObject<{
         current: z.ZodNumber;
@@ -4061,7 +4061,7 @@ export type CorporationShareholder = z.infer<typeof CorporationShareholderSchema
 // @public (undocumented)
 const CorporationShareholderSchema: z.ZodObject<{
     shareholder_id: z.ZodNumber;
-    shareholder_type: z.ZodType<(string & {}) | "character" | "corporation", unknown, z.core.$ZodTypeInternals<(string & {}) | "character" | "corporation", unknown>>;
+    shareholder_type: z.ZodType<"character" | "corporation" | (string & {}), unknown, z.core.$ZodTypeInternals<"character" | "corporation" | (string & {}), unknown>>;
     share_count: z.ZodNumber;
 }, z.core.$loose>;
 
@@ -4281,7 +4281,7 @@ const CorporationStarbaseSchema: z.ZodObject<{
     starbase_id: z.ZodNumber;
     type_id: z.ZodNumber;
     system_id: z.ZodNumber;
-    state: z.ZodOptional<z.ZodType<(string & {}) | "offline" | "online" | "onlining" | "reinforced" | "unanchoring", unknown, z.core.$ZodTypeInternals<(string & {}) | "offline" | "online" | "onlining" | "reinforced" | "unanchoring", unknown>>>;
+    state: z.ZodOptional<z.ZodType<"offline" | "online" | "onlining" | "reinforced" | "unanchoring" | (string & {}), unknown, z.core.$ZodTypeInternals<"offline" | "online" | "onlining" | "reinforced" | "unanchoring" | (string & {}), unknown>>>;
     moon_id: z.ZodOptional<z.ZodNumber>;
     onlined_since: z.ZodOptional<z.ZodString>;
     reinforced_until: z.ZodOptional<z.ZodString>;
@@ -4300,7 +4300,7 @@ const CorporationStructureSchema: z.ZodObject<{
     profile_id: z.ZodNumber;
     services: z.ZodOptional<z.ZodArray<z.ZodObject<{
         name: z.ZodString;
-        state: z.ZodType<(string & {}) | "offline" | "online" | "cleanup", unknown, z.core.$ZodTypeInternals<(string & {}) | "offline" | "online" | "cleanup", unknown>>;
+        state: z.ZodType<"cleanup" | "offline" | "online" | (string & {}), unknown, z.core.$ZodTypeInternals<"cleanup" | "offline" | "online" | (string & {}), unknown>>;
     }, z.core.$loose>>>;
     fuel_expires: z.ZodOptional<z.ZodString>;
     name: z.ZodOptional<z.ZodString>;
@@ -4341,12 +4341,12 @@ export type CorporationWalletTransaction = z.infer<typeof CorporationWalletTrans
 
 // @public
 const CorporationWalletTransactionSchema: z.ZodObject<{
+    transaction_id: z.ZodNumber;
     date: z.ZodString;
     type_id: z.ZodNumber;
     location_id: z.ZodNumber;
-    quantity: z.ZodNumber;
-    transaction_id: z.ZodNumber;
     unit_price: z.ZodNumber;
+    quantity: z.ZodNumber;
     client_id: z.ZodNumber;
     is_buy: z.ZodBoolean;
     journal_ref_id: z.ZodNumber;
@@ -5481,8 +5481,8 @@ function esiResponse<T extends z.ZodType>(dataSchema: T): z.ZodObject<{
         fromCache: z.ZodBoolean;
         stale: z.ZodBoolean;
         cacheHitType: z.ZodOptional<z.ZodEnum<{
-            "spec-ttl": "spec-ttl";
             "etag-304": "etag-304";
+            "spec-ttl": "spec-ttl";
             "stale-on-error": "stale-on-error";
         }>>;
         warning: z.ZodOptional<z.ZodObject<{
@@ -5516,8 +5516,8 @@ const EsiResponseMetaSchema: z.ZodObject<{
     fromCache: z.ZodBoolean;
     stale: z.ZodBoolean;
     cacheHitType: z.ZodOptional<z.ZodEnum<{
-        "spec-ttl": "spec-ttl";
         "etag-304": "etag-304";
+        "spec-ttl": "spec-ttl";
         "stale-on-error": "stale-on-error";
     }>>;
     warning: z.ZodOptional<z.ZodObject<{
@@ -6151,7 +6151,7 @@ const FactionWarfareSystemSchema: z.ZodObject<{
     solar_system_id: z.ZodNumber;
     owner_faction_id: z.ZodNumber;
     occupier_faction_id: z.ZodNumber;
-    contested: z.ZodType<(string & {}) | "contested" | "captured" | "uncontested" | "vulnerable", unknown, z.core.$ZodTypeInternals<(string & {}) | "contested" | "captured" | "uncontested" | "vulnerable", unknown>>;
+    contested: z.ZodType<"captured" | "contested" | "uncontested" | "vulnerable" | (string & {}), unknown, z.core.$ZodTypeInternals<"captured" | "contested" | "uncontested" | "vulnerable" | (string & {}), unknown>>;
     victory_points: z.ZodNumber;
     victory_points_threshold: z.ZodNumber;
 }, z.core.$loose>;
@@ -6307,7 +6307,7 @@ const FleetMemberSchema: z.ZodObject<{
     ship_type_id: z.ZodNumber;
     wing_id: z.ZodNumber;
     squad_id: z.ZodNumber;
-    role: z.ZodType<(string & {}) | "fleet_commander" | "wing_commander" | "squad_commander" | "squad_member", unknown, z.core.$ZodTypeInternals<(string & {}) | "fleet_commander" | "wing_commander" | "squad_commander" | "squad_member", unknown>>;
+    role: z.ZodType<"fleet_commander" | "squad_commander" | "squad_member" | "wing_commander" | (string & {}), unknown, z.core.$ZodTypeInternals<"fleet_commander" | "squad_commander" | "squad_member" | "wing_commander" | (string & {}), unknown>>;
     role_name: z.ZodString;
     join_time: z.ZodString;
     takes_fleet_warp: z.ZodBoolean;
@@ -6453,7 +6453,7 @@ export type FreelanceJobParticipant = z.infer<typeof FreelanceJobParticipantSche
 const FreelanceJobParticipantSchema: z.ZodObject<{
     id: z.ZodNumber;
     name: z.ZodString;
-    state: z.ZodType<(string & {}) | "Unspecified" | "Committed" | "Kicked" | "Resigned", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Committed" | "Kicked" | "Resigned", unknown>>;
+    state: z.ZodType<"Committed" | "Kicked" | "Resigned" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Committed" | "Kicked" | "Resigned" | "Unspecified" | (string & {}), unknown>>;
     contributed: z.ZodNumber;
 }, z.core.$loose>;
 
@@ -6469,7 +6469,7 @@ const FreelanceJobParticipantsListingSchema: z.ZodObject<{
     participants: z.ZodArray<z.ZodObject<{
         id: z.ZodNumber;
         name: z.ZodString;
-        state: z.ZodType<(string & {}) | "Unspecified" | "Committed" | "Kicked" | "Resigned", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Committed" | "Kicked" | "Resigned", unknown>>;
+        state: z.ZodType<"Committed" | "Kicked" | "Resigned" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Committed" | "Kicked" | "Resigned" | "Unspecified" | (string & {}), unknown>>;
         contributed: z.ZodNumber;
     }, z.core.$loose>>;
 }, z.core.$loose>;
@@ -6479,7 +6479,7 @@ export type FreelanceJobParticipation = z.infer<typeof FreelanceJobParticipation
 
 // @public
 const FreelanceJobParticipationSchema: z.ZodObject<{
-    state: z.ZodType<(string & {}) | "Unspecified" | "Committed" | "Kicked" | "Resigned", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Committed" | "Kicked" | "Resigned", unknown>>;
+    state: z.ZodType<"Committed" | "Kicked" | "Resigned" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Committed" | "Kicked" | "Resigned" | "Unspecified" | (string & {}), unknown>>;
     contributed: z.ZodNumber;
     last_modified: z.ZodString;
 }, z.core.$loose>;
@@ -6921,7 +6921,7 @@ export type Incursion = z.infer<typeof IncursionSchema>;
 // @public (undocumented)
 const IncursionSchema: z.ZodObject<{
     type: z.ZodString;
-    state: z.ZodType<(string & {}) | "withdrawing" | "mobilizing" | "established", unknown, z.core.$ZodTypeInternals<(string & {}) | "withdrawing" | "mobilizing" | "established", unknown>>;
+    state: z.ZodType<"established" | "mobilizing" | "withdrawing" | (string & {}), unknown, z.core.$ZodTypeInternals<"established" | "mobilizing" | "withdrawing" | (string & {}), unknown>>;
     staging_solar_system_id: z.ZodNumber;
     constellation_id: z.ZodNumber;
     infested_solar_systems: z.ZodArray<z.ZodNumber>;
@@ -7053,7 +7053,7 @@ const IndustryJobSchema: z.ZodObject<{
     licensed_runs: z.ZodOptional<z.ZodNumber>;
     probability: z.ZodOptional<z.ZodNumber>;
     product_type_id: z.ZodOptional<z.ZodNumber>;
-    status: z.ZodType<(string & {}) | "active" | "cancelled" | "delivered" | "paused" | "ready" | "reverted", unknown, z.core.$ZodTypeInternals<(string & {}) | "active" | "cancelled" | "delivered" | "paused" | "ready" | "reverted", unknown>>;
+    status: z.ZodType<"active" | "cancelled" | "delivered" | "paused" | "ready" | "reverted" | (string & {}), unknown, z.core.$ZodTypeInternals<"active" | "cancelled" | "delivered" | "paused" | "ready" | "reverted" | (string & {}), unknown>>;
     duration: z.ZodNumber;
     start_date: z.ZodString;
     end_date: z.ZodString;
@@ -7544,7 +7544,7 @@ const MailHeaderSchema: z.ZodObject<{
     is_read: z.ZodOptional<z.ZodBoolean>;
     recipients: z.ZodOptional<z.ZodArray<z.ZodObject<{
         recipient_id: z.ZodNumber;
-        recipient_type: z.ZodType<(string & {}) | "character" | "corporation" | "alliance" | "mailing_list", unknown, z.core.$ZodTypeInternals<(string & {}) | "character" | "corporation" | "alliance" | "mailing_list", unknown>>;
+        recipient_type: z.ZodType<"alliance" | "character" | "corporation" | "mailing_list" | (string & {}), unknown, z.core.$ZodTypeInternals<"alliance" | "character" | "corporation" | "mailing_list" | (string & {}), unknown>>;
     }, z.core.$loose>>>;
 }, z.core.$loose>;
 
@@ -7595,7 +7595,7 @@ const MailMessageSchema: z.ZodObject<{
     body: z.ZodOptional<z.ZodString>;
     recipients: z.ZodOptional<z.ZodArray<z.ZodObject<{
         recipient_id: z.ZodNumber;
-        recipient_type: z.ZodType<(string & {}) | "character" | "corporation" | "alliance" | "mailing_list", unknown, z.core.$ZodTypeInternals<(string & {}) | "character" | "corporation" | "alliance" | "mailing_list", unknown>>;
+        recipient_type: z.ZodType<"alliance" | "character" | "corporation" | "mailing_list" | (string & {}), unknown, z.core.$ZodTypeInternals<"alliance" | "character" | "corporation" | "mailing_list" | (string & {}), unknown>>;
     }, z.core.$loose>>>;
 }, z.core.$loose>;
 
@@ -7804,7 +7804,7 @@ const MedalSchema: z.ZodObject<{
     issuer_id: z.ZodNumber;
     corporation_id: z.ZodNumber;
     reason: z.ZodString;
-    status: z.ZodType<(string & {}) | "private" | "public", unknown, z.core.$ZodTypeInternals<(string & {}) | "private" | "public", unknown>>;
+    status: z.ZodType<"private" | "public" | (string & {}), unknown, z.core.$ZodTypeInternals<"private" | "public" | (string & {}), unknown>>;
     graphics: z.ZodArray<z.ZodObject<{
         part: z.ZodNumber;
         layer: z.ZodNumber;
@@ -7850,11 +7850,11 @@ export type MercenaryDenDetail = z.infer<typeof MercenaryDenDetailSchema>;
 const MercenaryDenDetailEvolutionSchema: z.ZodObject<{
     development: z.ZodObject<{
         amount: z.ZodNumber;
-        level: z.ZodType<(string & {}) | "Unspecified" | "Level0" | "Level1" | "Level2" | "Level3" | "Level4", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Level0" | "Level1" | "Level2" | "Level3" | "Level4", unknown>>;
+        level: z.ZodType<"Level0" | "Level1" | "Level2" | "Level3" | "Level4" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Level0" | "Level1" | "Level2" | "Level3" | "Level4" | "Unspecified" | (string & {}), unknown>>;
     }, z.core.$loose>;
     anarchy: z.ZodObject<{
         amount: z.ZodNumber;
-        level: z.ZodType<(string & {}) | "Unspecified" | "Level0" | "Level1" | "Level2" | "Level3" | "Level4", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Level0" | "Level1" | "Level2" | "Level3" | "Level4", unknown>>;
+        level: z.ZodType<"Level0" | "Level1" | "Level2" | "Level3" | "Level4" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Level0" | "Level1" | "Level2" | "Level3" | "Level4" | "Unspecified" | (string & {}), unknown>>;
     }, z.core.$loose>;
 }, z.core.$loose>;
 
@@ -7872,7 +7872,7 @@ const MercenaryDenDetailReinforcementTimerSchema: z.ZodObject<{
 const MercenaryDenDetailSchema: z.ZodObject<{
     id: z.ZodNumber;
     type_id: z.ZodNumber;
-    state: z.ZodType<(string & {}) | "Unspecified" | "Running" | "Paused" | "Disabled", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Running" | "Paused" | "Disabled", unknown>>;
+    state: z.ZodType<"Disabled" | "Paused" | "Running" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Disabled" | "Paused" | "Running" | "Unspecified" | (string & {}), unknown>>;
     skyhook: z.ZodObject<{
         id: z.ZodNumber;
         planet_id: z.ZodNumber;
@@ -7884,11 +7884,11 @@ const MercenaryDenDetailSchema: z.ZodObject<{
     evolution: z.ZodObject<{
         development: z.ZodObject<{
             amount: z.ZodNumber;
-            level: z.ZodType<(string & {}) | "Unspecified" | "Level0" | "Level1" | "Level2" | "Level3" | "Level4", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Level0" | "Level1" | "Level2" | "Level3" | "Level4", unknown>>;
+            level: z.ZodType<"Level0" | "Level1" | "Level2" | "Level3" | "Level4" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Level0" | "Level1" | "Level2" | "Level3" | "Level4" | "Unspecified" | (string & {}), unknown>>;
         }, z.core.$loose>;
         anarchy: z.ZodObject<{
             amount: z.ZodNumber;
-            level: z.ZodType<(string & {}) | "Unspecified" | "Level0" | "Level1" | "Level2" | "Level3" | "Level4", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Level0" | "Level1" | "Level2" | "Level3" | "Level4", unknown>>;
+            level: z.ZodType<"Level0" | "Level1" | "Level2" | "Level3" | "Level4" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Level0" | "Level1" | "Level2" | "Level3" | "Level4" | "Unspecified" | (string & {}), unknown>>;
         }, z.core.$loose>;
     }, z.core.$loose>;
     reinforcement_timer: z.ZodOptional<z.ZodObject<{
@@ -7930,7 +7930,7 @@ export type MercenaryTacticalOperationDetail = z.infer<typeof MercenaryTacticalO
 const MercenaryTacticalOperationDetailSchema: z.ZodObject<{
     id: z.ZodString;
     mercenary_den_id: z.ZodNumber;
-    state: z.ZodType<(string & {}) | "Unspecified" | "Completed" | "Expired" | "Available" | "Started" | "Removed", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Completed" | "Expired" | "Available" | "Started" | "Removed", unknown>>;
+    state: z.ZodType<"Available" | "Completed" | "Expired" | "Removed" | "Started" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Available" | "Completed" | "Expired" | "Removed" | "Started" | "Unspecified" | (string & {}), unknown>>;
     dungeon_type_id: z.ZodNumber;
     expires: z.ZodString;
 }, z.core.$loose>;
@@ -7969,7 +7969,7 @@ const MetaChangelogEntrySchema: z.ZodObject<{
     method: z.ZodString;
     path: z.ZodString;
     compatibility_date: z.ZodString;
-    type: z.ZodType<(string & {}) | "breaking" | "changed" | "new" | "removed", unknown, z.core.$ZodTypeInternals<(string & {}) | "breaking" | "changed" | "new" | "removed", unknown>>;
+    type: z.ZodType<"breaking" | "changed" | "new" | "removed" | (string & {}), unknown, z.core.$ZodTypeInternals<"breaking" | "changed" | "new" | "removed" | (string & {}), unknown>>;
     description: z.ZodString;
 }, z.core.$loose>;
 
@@ -7979,7 +7979,7 @@ const MetaChangelogSchema: z.ZodObject<{
         method: z.ZodString;
         path: z.ZodString;
         compatibility_date: z.ZodString;
-        type: z.ZodType<(string & {}) | "breaking" | "changed" | "new" | "removed", unknown, z.core.$ZodTypeInternals<(string & {}) | "breaking" | "changed" | "new" | "removed", unknown>>;
+        type: z.ZodType<"breaking" | "changed" | "new" | "removed" | (string & {}), unknown, z.core.$ZodTypeInternals<"breaking" | "changed" | "new" | "removed" | (string & {}), unknown>>;
         description: z.ZodString;
     }, z.core.$loose>>>;
 }, z.core.$loose>;
@@ -8046,9 +8046,9 @@ export type MetaRouteStatus = z.infer<typeof MetaRouteStatusSchema>;
 
 // @public
 const MetaRouteStatusSchema: z.ZodObject<{
-    method: z.ZodType<(string & {}) | "GET" | "POST" | "PUT" | "DELETE", unknown, z.core.$ZodTypeInternals<(string & {}) | "GET" | "POST" | "PUT" | "DELETE", unknown>>;
+    method: z.ZodType<"DELETE" | "GET" | "POST" | "PUT" | (string & {}), unknown, z.core.$ZodTypeInternals<"DELETE" | "GET" | "POST" | "PUT" | (string & {}), unknown>>;
     path: z.ZodString;
-    status: z.ZodType<(string & {}) | "Unknown" | "OK" | "Degraded" | "Down" | "Recovering", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unknown" | "OK" | "Degraded" | "Down" | "Recovering", unknown>>;
+    status: z.ZodType<"Degraded" | "Down" | "OK" | "Recovering" | "Unknown" | (string & {}), unknown, z.core.$ZodTypeInternals<"Degraded" | "Down" | "OK" | "Recovering" | "Unknown" | (string & {}), unknown>>;
 }, z.core.$loose>;
 
 // @public (undocumented)
@@ -8067,9 +8067,9 @@ interface MetaStatus_2 {
 // @public
 const MetaStatusSchema: z.ZodObject<{
     routes: z.ZodArray<z.ZodObject<{
-        method: z.ZodType<(string & {}) | "GET" | "POST" | "PUT" | "DELETE", unknown, z.core.$ZodTypeInternals<(string & {}) | "GET" | "POST" | "PUT" | "DELETE", unknown>>;
+        method: z.ZodType<"DELETE" | "GET" | "POST" | "PUT" | (string & {}), unknown, z.core.$ZodTypeInternals<"DELETE" | "GET" | "POST" | "PUT" | (string & {}), unknown>>;
         path: z.ZodString;
-        status: z.ZodType<(string & {}) | "Unknown" | "OK" | "Degraded" | "Down" | "Recovering", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unknown" | "OK" | "Degraded" | "Down" | "Recovering", unknown>>;
+        status: z.ZodType<"Degraded" | "Down" | "OK" | "Recovering" | "Unknown" | (string & {}), unknown, z.core.$ZodTypeInternals<"Degraded" | "Down" | "OK" | "Recovering" | "Unknown" | (string & {}), unknown>>;
     }, z.core.$loose>>;
 }, z.core.$loose>;
 
@@ -8082,7 +8082,7 @@ export type MilitaryCampaignObjective = z.infer<typeof MilitaryCampaignObjective
 // @public (undocumented)
 const MilitaryCampaignObjectiveSchema: z.ZodObject<{
     id: z.ZodString;
-    state: z.ZodType<(string & {}) | "Unspecified" | "Active" | "Completed" | "Expired", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Active" | "Completed" | "Expired", unknown>>;
+    state: z.ZodType<"Active" | "Completed" | "Expired" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Active" | "Completed" | "Expired" | "Unspecified" | (string & {}), unknown>>;
     progress: z.ZodNumber;
     last_modified: z.ZodString;
     started: z.ZodOptional<z.ZodString>;
@@ -8101,7 +8101,7 @@ export type MilitaryCampaignObjectivesResponse = z.infer<typeof MilitaryCampaign
 const MilitaryCampaignObjectivesResponseSchema: z.ZodObject<{
     objectives: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
-        state: z.ZodType<(string & {}) | "Unspecified" | "Active" | "Completed" | "Expired", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Active" | "Completed" | "Expired", unknown>>;
+        state: z.ZodType<"Active" | "Completed" | "Expired" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Active" | "Completed" | "Expired" | "Unspecified" | (string & {}), unknown>>;
         progress: z.ZodNumber;
         last_modified: z.ZodString;
         started: z.ZodOptional<z.ZodString>;
@@ -8121,7 +8121,7 @@ const MilitaryCampaignObjectivesResponseSchema: z.ZodObject<{
 // @public (undocumented)
 const MilitaryCampaignSchema: z.ZodObject<{
     id: z.ZodString;
-    state: z.ZodType<(string & {}) | "Unspecified" | "Active" | "Completed" | "Expired", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Active" | "Completed" | "Expired", unknown>>;
+    state: z.ZodType<"Active" | "Completed" | "Expired" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Active" | "Completed" | "Expired" | "Unspecified" | (string & {}), unknown>>;
     progress: z.ZodNumber;
     started: z.ZodOptional<z.ZodString>;
     finished: z.ZodOptional<z.ZodString>;
@@ -8218,7 +8218,7 @@ export type MilitaryCampaignsResponse = z.infer<typeof MilitaryCampaignsResponse
 const MilitaryCampaignsResponseSchema: z.ZodObject<{
     campaigns: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
-        state: z.ZodType<(string & {}) | "Unspecified" | "Active" | "Completed" | "Expired", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Active" | "Completed" | "Expired", unknown>>;
+        state: z.ZodType<"Active" | "Completed" | "Expired" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Active" | "Completed" | "Expired" | "Unspecified" | (string & {}), unknown>>;
         progress: z.ZodNumber;
         started: z.ZodOptional<z.ZodString>;
         finished: z.ZodOptional<z.ZodString>;
@@ -8292,7 +8292,7 @@ export type NameAndCategory = z.infer<typeof NameAndCategorySchema>;
 const NameAndCategorySchema: z.ZodObject<{
     id: z.ZodNumber;
     name: z.ZodString;
-    category: z.ZodType<(string & {}) | "faction" | "character" | "corporation" | "alliance" | "constellation" | "inventory_type" | "region" | "solar_system" | "station", unknown, z.core.$ZodTypeInternals<(string & {}) | "faction" | "character" | "corporation" | "alliance" | "constellation" | "inventory_type" | "region" | "solar_system" | "station", unknown>>;
+    category: z.ZodType<"alliance" | "character" | "constellation" | "corporation" | "faction" | "inventory_type" | "region" | "solar_system" | "station" | (string & {}), unknown, z.core.$ZodTypeInternals<"alliance" | "character" | "constellation" | "corporation" | "faction" | "inventory_type" | "region" | "solar_system" | "station" | (string & {}), unknown>>;
 }, z.core.$loose>;
 
 // @public (undocumented)
@@ -8304,7 +8304,7 @@ const NotificationSchema: z.ZodObject<{
     notification_id: z.ZodNumber;
     type: z.ZodString;
     sender_id: z.ZodNumber;
-    sender_type: z.ZodType<(string & {}) | "faction" | "character" | "corporation" | "alliance" | "other", unknown, z.core.$ZodTypeInternals<(string & {}) | "faction" | "character" | "corporation" | "alliance" | "other", unknown>>;
+    sender_type: z.ZodType<"alliance" | "character" | "corporation" | "faction" | "other" | (string & {}), unknown, z.core.$ZodTypeInternals<"alliance" | "character" | "corporation" | "faction" | "other" | (string & {}), unknown>>;
     timestamp: z.ZodString;
     text: z.ZodOptional<z.ZodString>;
     is_read: z.ZodOptional<z.ZodBoolean>;
@@ -8352,7 +8352,7 @@ export type ParagonHubCharacterListing = z.infer<typeof ParagonHubCharacterListi
 // @public (undocumented)
 const ParagonHubCharacterListingSchema: z.ZodObject<{
     id: z.ZodString;
-    state: z.ZodType<(string & {}) | "expired" | "removed" | "listed" | "sold_out", unknown, z.core.$ZodTypeInternals<(string & {}) | "expired" | "removed" | "listed" | "sold_out", unknown>>;
+    state: z.ZodType<"expired" | "listed" | "removed" | "sold_out" | (string & {}), unknown, z.core.$ZodTypeInternals<"expired" | "listed" | "removed" | "sold_out" | (string & {}), unknown>>;
     last_modified: z.ZodString;
     seller_id: z.ZodNumber;
     skinr_id: z.ZodString;
@@ -8382,7 +8382,7 @@ const ParagonHubCharacterSkinrResponseSchema: z.ZodObject<{
     }, z.core.$loose>>;
     listings: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
-        state: z.ZodType<(string & {}) | "expired" | "removed" | "listed" | "sold_out", unknown, z.core.$ZodTypeInternals<(string & {}) | "expired" | "removed" | "listed" | "sold_out", unknown>>;
+        state: z.ZodType<"expired" | "listed" | "removed" | "sold_out" | (string & {}), unknown, z.core.$ZodTypeInternals<"expired" | "listed" | "removed" | "sold_out" | (string & {}), unknown>>;
         last_modified: z.ZodString;
         seller_id: z.ZodNumber;
         skinr_id: z.ZodString;
@@ -8518,7 +8518,7 @@ export type ParagonHubSkinrListing = z.infer<typeof ParagonHubSkinrListingSchema
 // @public (undocumented)
 const ParagonHubSkinrListingSchema: z.ZodObject<{
     id: z.ZodString;
-    state: z.ZodType<(string & {}) | "expired" | "removed" | "listed" | "sold_out", unknown, z.core.$ZodTypeInternals<(string & {}) | "expired" | "removed" | "listed" | "sold_out", unknown>>;
+    state: z.ZodType<"expired" | "listed" | "removed" | "sold_out" | (string & {}), unknown, z.core.$ZodTypeInternals<"expired" | "listed" | "removed" | "sold_out" | (string & {}), unknown>>;
     last_modified: z.ZodString;
     seller_id: z.ZodNumber;
     skinr_id: z.ZodString;
@@ -8548,7 +8548,7 @@ const ParagonHubSkinrResponseSchema: z.ZodObject<{
     }, z.core.$loose>>;
     listings: z.ZodArray<z.ZodObject<{
         id: z.ZodString;
-        state: z.ZodType<(string & {}) | "expired" | "removed" | "listed" | "sold_out", unknown, z.core.$ZodTypeInternals<(string & {}) | "expired" | "removed" | "listed" | "sold_out", unknown>>;
+        state: z.ZodType<"expired" | "listed" | "removed" | "sold_out" | (string & {}), unknown, z.core.$ZodTypeInternals<"expired" | "listed" | "removed" | "sold_out" | (string & {}), unknown>>;
         last_modified: z.ZodString;
         seller_id: z.ZodNumber;
         skinr_id: z.ZodString;
@@ -8609,7 +8609,7 @@ export type PlanetaryColony = z.infer<typeof PlanetaryColonySchema>;
 const PlanetaryColonySchema: z.ZodObject<{
     solar_system_id: z.ZodNumber;
     planet_id: z.ZodNumber;
-    planet_type: z.ZodType<(string & {}) | "temperate" | "barren" | "oceanic" | "ice" | "gas" | "lava" | "storm" | "plasma", unknown, z.core.$ZodTypeInternals<(string & {}) | "temperate" | "barren" | "oceanic" | "ice" | "gas" | "lava" | "storm" | "plasma", unknown>>;
+    planet_type: z.ZodType<"barren" | "gas" | "ice" | "lava" | "oceanic" | "plasma" | "storm" | "temperate" | (string & {}), unknown, z.core.$ZodTypeInternals<"barren" | "gas" | "ice" | "lava" | "oceanic" | "plasma" | "storm" | "temperate" | (string & {}), unknown>>;
     owner_id: z.ZodNumber;
     last_update: z.ZodString;
     upgrade_level: z.ZodNumber;
@@ -8681,7 +8681,7 @@ const PublicContractSchema: z.ZodObject<{
     issuer_corporation_id: z.ZodNumber;
     start_location_id: z.ZodOptional<z.ZodNumber>;
     end_location_id: z.ZodOptional<z.ZodNumber>;
-    type: z.ZodType<(string & {}) | "unknown" | "item_exchange" | "auction" | "courier" | "loan", unknown, z.core.$ZodTypeInternals<(string & {}) | "unknown" | "item_exchange" | "auction" | "courier" | "loan", unknown>>;
+    type: z.ZodType<"auction" | "courier" | "item_exchange" | "loan" | "unknown" | (string & {}), unknown, z.core.$ZodTypeInternals<"auction" | "courier" | "item_exchange" | "loan" | "unknown" | (string & {}), unknown>>;
     title: z.ZodOptional<z.ZodString>;
     for_corporation: z.ZodOptional<z.ZodBoolean>;
     date_issued: z.ZodString;
@@ -9324,7 +9324,7 @@ export type SkinrComponentLicense = z.infer<typeof SkinrComponentLicenseSchema>;
 // @public (undocumented)
 const SkinrComponentLicenseSchema: z.ZodObject<{
     component_id: z.ZodNumber;
-    type: z.ZodType<(string & {}) | "pattern" | "nanocoating", unknown, z.core.$ZodTypeInternals<(string & {}) | "pattern" | "nanocoating", unknown>>;
+    type: z.ZodType<"nanocoating" | "pattern" | (string & {}), unknown, z.core.$ZodTypeInternals<"nanocoating" | "pattern" | (string & {}), unknown>>;
     runs: z.ZodObject<{
         remaining: z.ZodOptional<z.ZodNumber>;
         unlimited: z.ZodOptional<z.ZodBoolean>;
@@ -9343,7 +9343,7 @@ const SkinrLayoutSchema: z.ZodObject<{
         id: z.ZodNumber;
         configuration: z.ZodObject<{}, z.core.$loose>;
     }, z.core.$loose>>;
-    pattern_blend_mode: z.ZodType<(string & {}) | "normal" | "subtract" | "exclusion" | "nested" | "nested_inverted", unknown, z.core.$ZodTypeInternals<(string & {}) | "normal" | "subtract" | "exclusion" | "nested" | "nested_inverted", unknown>>;
+    pattern_blend_mode: z.ZodType<"exclusion" | "nested" | "nested_inverted" | "normal" | "subtract" | (string & {}), unknown, z.core.$ZodTypeInternals<"exclusion" | "nested" | "nested_inverted" | "normal" | "subtract" | (string & {}), unknown>>;
 }, z.core.$loose>;
 
 // @public
@@ -9377,7 +9377,7 @@ const SkinrSchema: z.ZodObject<{
             id: z.ZodNumber;
             configuration: z.ZodObject<{}, z.core.$loose>;
         }, z.core.$loose>>;
-        pattern_blend_mode: z.ZodType<(string & {}) | "normal" | "subtract" | "exclusion" | "nested" | "nested_inverted", unknown, z.core.$ZodTypeInternals<(string & {}) | "normal" | "subtract" | "exclusion" | "nested" | "nested_inverted", unknown>>;
+        pattern_blend_mode: z.ZodType<"exclusion" | "nested" | "nested_inverted" | "normal" | "subtract" | (string & {}), unknown, z.core.$ZodTypeInternals<"exclusion" | "nested" | "nested_inverted" | "normal" | "subtract" | (string & {}), unknown>>;
     }, z.core.$loose>;
 }, z.core.$loose>;
 
@@ -9406,7 +9406,7 @@ const SkyhookDetailReinforcementTimerSchema: z.ZodObject<{
 const SkyhookDetailSchema: z.ZodObject<{
     id: z.ZodNumber;
     planet_id: z.ZodNumber;
-    state: z.ZodType<(string & {}) | "Unspecified" | "ShieldVulnerable" | "ArmorReinforced" | "ArmorVulnerable" | "HullReinforced" | "HullVulnerable", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "ShieldVulnerable" | "ArmorReinforced" | "ArmorVulnerable" | "HullReinforced" | "HullVulnerable", unknown>>;
+    state: z.ZodType<"ArmorReinforced" | "ArmorVulnerable" | "HullReinforced" | "HullVulnerable" | "ShieldVulnerable" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"ArmorReinforced" | "ArmorVulnerable" | "HullReinforced" | "HullVulnerable" | "ShieldVulnerable" | "Unspecified" | (string & {}), unknown>>;
     is_active: z.ZodBoolean;
     effective_workforce: z.ZodOptional<z.ZodNumber>;
     reagents: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -9489,7 +9489,7 @@ const SovereigntyCampaignSchema: z.ZodObject<{
     structure_id: z.ZodNumber;
     solar_system_id: z.ZodNumber;
     constellation_id: z.ZodNumber;
-    event_type: z.ZodType<(string & {}) | "tcu_defense" | "ihub_defense" | "station_defense" | "station_freeport", unknown, z.core.$ZodTypeInternals<(string & {}) | "tcu_defense" | "ihub_defense" | "station_defense" | "station_freeport", unknown>>;
+    event_type: z.ZodType<"ihub_defense" | "station_defense" | "station_freeport" | "tcu_defense" | (string & {}), unknown, z.core.$ZodTypeInternals<"ihub_defense" | "station_defense" | "station_freeport" | "tcu_defense" | (string & {}), unknown>>;
     start_time: z.ZodString;
     defender_id: z.ZodOptional<z.ZodNumber>;
     defender_score: z.ZodOptional<z.ZodNumber>;
@@ -9583,7 +9583,7 @@ const SovereigntyHubDetailSchema: z.ZodObject<{
     solar_system_id: z.ZodNumber;
     upgrades: z.ZodArray<z.ZodObject<{
         type_id: z.ZodNumber;
-        power_state: z.ZodType<(string & {}) | "Unspecified" | "Online" | "Offline" | "Low" | "Pending", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Online" | "Offline" | "Low" | "Pending", unknown>>;
+        power_state: z.ZodType<"Low" | "Offline" | "Online" | "Pending" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Low" | "Offline" | "Online" | "Pending" | "Unspecified" | (string & {}), unknown>>;
     }, z.core.$loose>>;
     reagent_bay: z.ZodObject<{
         last_updated: z.ZodString;
@@ -9623,7 +9623,7 @@ const SovereigntyHubDetailTransportSchema: z.ZodObject<{
 // @public (undocumented)
 const SovereigntyHubDetailUpgradeSchema: z.ZodObject<{
     type_id: z.ZodNumber;
-    power_state: z.ZodType<(string & {}) | "Unspecified" | "Online" | "Offline" | "Low" | "Pending", unknown, z.core.$ZodTypeInternals<(string & {}) | "Unspecified" | "Online" | "Offline" | "Low" | "Pending", unknown>>;
+    power_state: z.ZodType<"Low" | "Offline" | "Online" | "Pending" | "Unspecified" | (string & {}), unknown, z.core.$ZodTypeInternals<"Low" | "Offline" | "Online" | "Pending" | "Unspecified" | (string & {}), unknown>>;
 }, z.core.$loose>;
 
 // @public (undocumented)
@@ -9751,7 +9751,7 @@ export type Standing = z.infer<typeof StandingSchema>;
 // @public (undocumented)
 const StandingSchema: z.ZodObject<{
     from_id: z.ZodNumber;
-    from_type: z.ZodType<(string & {}) | "agent" | "npc_corp" | "faction", unknown, z.core.$ZodTypeInternals<(string & {}) | "agent" | "npc_corp" | "faction", unknown>>;
+    from_type: z.ZodType<"agent" | "faction" | "npc_corp" | (string & {}), unknown, z.core.$ZodTypeInternals<"agent" | "faction" | "npc_corp" | (string & {}), unknown>>;
     standing: z.ZodNumber;
 }, z.core.$loose>;
 
