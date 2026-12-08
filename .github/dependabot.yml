@@ -34,10 +34,13 @@ updates:
       - dependency-name: '*'
         update-types:
           - version-update:semver-patch
-      # TypeScript 7 (the native compiler) is outside ts-jest 29's peer range
-      # (>=4.3 <7), so npm ci fails on it and the whole major group goes red
-      # (#556). Tracked in #562: drop this once ts-jest, tsup, typedoc, tsd and
-      # typescript-eslint all accept 7.
+      # `typescript` stays on 6: TypeScript 7 (the native compiler) has no
+      # require('typescript') API, which ts-jest, typescript-eslint, typedoc,
+      # ts-node, Stryker's checker and our own scripts load. TypeScript 7 runs
+      # beside it as the `typescript7` alias (typecheck and declaration emit).
+      # Dependabot skips npm aliases, so bump `typescript7` by hand
+      # (`npm update typescript7`). Tracked in #562: drop this once those tools
+      # accept 7.
       - dependency-name: typescript
         versions:
           - '>=7.0.0'
