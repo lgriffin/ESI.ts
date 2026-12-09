@@ -268,7 +268,7 @@ non_findings:
     section: known-non-findings
     disposition: KNOWN-NON-FINDING
   - id: N10
-    pattern: Tests and repository scripts run commands from PATH, write under os.tmpdir(), use http:// fixtures or run backtracking-prone regexes over repository files
+    pattern: Tests and repository scripts run commands from PATH, write under os.tmpdir(), use http:// fixtures (including the src/testing corporation homepage) or run backtracking-prone regexes over repository files; only where every value reaching the sink is written in the repository, never input from outside it (a fetched spec, an ESI response, an environment variable)
     section: known-non-findings
     disposition: KNOWN-NON-FINDING
 
