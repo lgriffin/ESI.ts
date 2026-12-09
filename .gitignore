@@ -128,3 +128,6 @@ docs-site/examples/
 
 # Token store written by examples/token-manager.ts
 tokens.example.json
+
+# SonarCloud scanner work directory
+.scannerwork/

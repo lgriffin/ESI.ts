@@ -91,7 +91,7 @@ Branch protection on `master` should require exactly one status check, with "req
 
 `ci-success` fans in every job in `ci.yml`, so requiring any of those jobs individually adds nothing, and requiring a job that can be skipped or path-filtered is exactly what the gate exists to avoid. `Lint, Build & Test` from `ci-fast.yml` repeats `lint-and-build` and `unit-tests` for pushes before a pull request exists; it stays useful as early feedback but does not need to be required. The previous required checks were `Quality Gate` (renamed to `ci-success`) and `Lint, Build & Test`; branch protection has to be switched to `ci-success` when this change merges, or pull requests wait forever for a `Quality Gate` check that no longer reports.
 
-Everything else on a pull request is visible but advisory: `codeql.yml`, `skill-eval.yml`, `ears.yml`, and `nightly-examples.yml` on a pull request that touches the examples. Force-pushes and branch deletion are disabled. Administrators are not yet included in enforcement (tracked under `SEC-07`); the settings that change it, with the API call that verifies them, are in [SECURITY.md](SECURITY.md#5-settings-only-the-maintainer-can-change).
+Everything else on a pull request is visible but advisory: `codeql.yml`, `sonarcloud.yml`, `skill-eval.yml`, `ears.yml`, and `nightly-examples.yml` on a pull request that touches the examples. Force-pushes and branch deletion are disabled. Administrators are not yet included in enforcement (tracked under `SEC-07`); the settings that change it, with the API call that verifies them, are in [SECURITY.md](SECURITY.md#5-settings-only-the-maintainer-can-change).
 
 `.github/CODEOWNERS` names `@lgriffin` as owner of everything, with explicit entries for the files automation rewrites (`package.json`, `package-lock.json`, `.github/`, `.zizmor.yml`, the release-please config and manifest). It only blocks a merge once "Require review from Code Owners" is enabled on `master`. With a single owner, that setting also means the owner cannot satisfy it on their own pull requests (GitHub does not let an author approve their own PR), so those need an admin override; on Dependabot and release-please PRs it requires the owner's approval.
 
@@ -190,13 +190,14 @@ Test files and repository scripts are linted at commit and in CI with the `src/`
 
 ## Workflows
 
-All 28 workflows live in `.github/workflows/` (`ls .github/workflows/*.yml`; the directory's `README.md` points here). Every action is pinned to a full commit SHA and every workflow declares read-only top-level permissions with per-job escalation (`SEC-03`, see [SECURITY.md](SECURITY.md)).
+All 29 workflows live in `.github/workflows/` (`ls .github/workflows/*.yml`; the directory's `README.md` points here). Every action is pinned to a full commit SHA and every workflow declares read-only top-level permissions with per-job escalation (`SEC-03`, see [SECURITY.md](SECURITY.md)).
 
 | Workflow                        | Trigger                                                                      | Blocks                        | Output                                                                                                              |
 | ------------------------------- | ---------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `ci-fast.yml`                   | Push, any branch                                                             | No (covered by `ci-success`)  | Status                                                                                                              |
 | `ci.yml`                        | Pull request to `master`, `main`, `develop`                                  | Required check (`ci-success`) | Status, coverage comment, artifacts                                                                                 |
 | `codeql.yml`                    | Push and PR to `master`/`main`/`develop`; Mondays 06:00 UTC                  | No                            | Code scanning alerts                                                                                                |
+| `sonarcloud.yml`                | Push and PR to `master`                                                      | No                            | SonarCloud analysis with coverage; SonarCloud's own quality-gate check on the PR                                    |
 | `skill-eval.yml`                | PR touching `.claude/skills/**` or the skill eval runner; manual             | No                            | Status, artifacts                                                                                                   |
 | `ears.yml`                      | PR touching `src/`, `tests/bdd/` or the EARS scripts; manual                 | No                            | Status, step summary, `ears-report` artifact                                                                        |
 | `mutation-pr.yml`               | Every pull request to `master`                                               | No                            | Status and the `mutation-pr-report` artifact; advisory until the release gate                                       |
@@ -275,6 +276,10 @@ The lockfile check skips Dependabot because Dependabot's npm version produces by
 ### `codeql.yml` — CodeQL
 
 GitHub CodeQL analysis for `javascript-typescript` with the `security-extended` query suite (the default suite plus lower-precision security queries; `security-and-quality` was passed over because its maintainability queries repeat sonarjs) on pushes and pull requests to `master`, `main` and `develop`, and weekly on Mondays at 06:00 UTC. Findings go to the repository's code scanning alerts. Not a required check.
+
+### `sonarcloud.yml` — SonarCloud
+
+Sends the code and its coverage to [SonarCloud](https://sonarcloud.io/project/overview?id=lgriffin_ESI.ts) on pushes and pull requests to `master`. The `coverage` job runs `npm run coverage` (unit and BDD, `config/jest/unit.config.cjs`) with no secret in scope and uploads `coverage/unit/lcov.info`; the `scan` job checks out full history (SonarCloud tells new code from old by blame), downloads the lcov file and runs the pinned `SonarSource/sonarqube-scan-action` with `SONAR_TOKEN`, so the token never shares a runner with dependency installs or tests. Analysis settings (sources, tests, the generated files left out, the lcov path) live in `config/sonar/sonar-project.properties`. Without the secret (fork and Dependabot pull requests) the scan is skipped with a notice. SonarCloud's Automatic Analysis must be off for the project, since it conflicts with a CI scan. Not a required check: coverage thresholds stay enforced by `ci.yml`'s `coverage` job, and security hotspots are triaged against [SECURITY-MODEL.md](SECURITY-MODEL.md#triage) like any other scanner finding.
 
 ### zizmor — Workflow Security
 
