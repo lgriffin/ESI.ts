@@ -1,16 +1,16 @@
 name: SonarCloud
 
-# Code quality, security hotspots and coverage on SonarCloud
-# (https://sonarcloud.io/project/overview?id=lgriffin_ESI.ts).
-#
-# Advisory, like codeql.yml: not part of ci-success. SonarCloud reports its own
-# quality gate on the pull request.
+# SonarCloud analysis with coverage for pushes to master
+# (https://sonarcloud.io/project/overview?id=lgriffin_ESI.ts), which gives
+# pull request analyses their base. Pull requests are analysed by the
+# `sonarcloud` job in ci.yml, from the coverage its `coverage` job already
+# measured, so the suite does not run twice.
 #
 # Two jobs so the SONAR_TOKEN never shares a runner with the repository's code:
 # `coverage` installs dependencies and runs the tests with no secret in scope,
 # and `scan` runs only the pinned scanner over the checkout and the lcov file
 # `coverage` uploaded. The scan is skipped, with a notice, when the secret is
-# not available (pull requests from forks and Dependabot).
+# not set.
 #
 # Needs SonarCloud's Automatic Analysis turned off for the project; settings
 # are in config/sonar/sonar-project.properties.
@@ -18,8 +18,7 @@ name: SonarCloud
 on:
   push:
     branches: [master]
-  pull_request:
-    branches: [master]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -45,14 +44,16 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
+      # No lifecycle scripts: the tests need none, and none should run here.
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
-      # The coverage thresholds are enforced by ci.yml's `coverage` job; here
-      # a run under them still produces the lcov SonarCloud should see.
+      # The thresholds are enforced on every pull request by ci.yml's
+      # `coverage` job; switching them off here means a master commit under
+      # them still reports its coverage, while any failing test still fails
+      # the job and no partial lcov is sent.
       - name: Run the unit and BDD tests with coverage
-        run: npm run coverage -- --silent
-        continue-on-error: true
+        run: npm run coverage -- --silent --coverageThreshold='{}'
 
       - name: Upload lcov
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
