@@ -274,7 +274,7 @@ function browserCommand(
   url: string,
 ): [command: string, args: string[]] {
   if (platform === 'win32') {
-    const systemRoot = process.env['SystemRoot'] ?? 'C:\\Windows';
+    const systemRoot = process.env.SystemRoot ?? 'C:\\Windows';
     return [
       path.win32.join(systemRoot, 'System32', 'rundll32.exe'),
       ['url.dll,FileProtocolHandler', url],
