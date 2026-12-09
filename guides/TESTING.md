@@ -65,7 +65,7 @@ Several `src/core` floors sit well under their nightly scores (`cache`, `logger`
 | Scenarios                                    | <!-- metric:scenarios -->1,292<!-- /metric --> (<!-- metric:plainScenarios -->1,215<!-- /metric --> `Scenario`, <!-- metric:scenarioOutlines -->77<!-- /metric --> `Scenario Outline`)                                                                                                                                  |
 | Audit result                                 | <!-- metric:featureFiles -->97<!-- /metric --> of <!-- metric:featureFiles -->97<!-- /metric --> pass                                                                                                                                                                                                                   |
 
-Other counts, each reproducible with `ls` or `find`: <!-- metric:typeTestFiles -->15<!-- /metric --> tsd files in `tests/typetests/`, 9 Jest configs (`ls config/jest/*.config.cjs`), and 28 workflows in `.github/workflows/` (29 files including its `README.md`).
+Other counts, each reproducible with `ls` or `find`: <!-- metric:typeTestFiles -->15<!-- /metric --> tsd files in `tests/typetests/`, 9 Jest configs (`ls config/jest/*.config.cjs`), and 29 workflows in `.github/workflows/` (30 files including its `README.md`).
 
 ## The tiers
 
