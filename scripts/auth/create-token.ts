@@ -23,7 +23,7 @@ import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as http from 'http';
 import * as path from 'path';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 
 import { COMPATIBILITY_DATE } from '../../src/core/constants';
 
@@ -260,17 +260,26 @@ function reportScopes(
 // Browser launcher
 // ---------------------------------------------------------------------------
 
-function openBrowser(url: string): void {
-  const platform = process.platform;
-  let cmd: string;
+/**
+ * The launcher for each platform and the arguments that carry the URL. The URL
+ * is passed as one argument with no shell in between, so nothing in it (the
+ * scopes come from the fetched OpenAPI spec) is ever parsed as a command.
+ * `start` is a cmd builtin, so Windows uses the URL protocol handler instead.
+ */
+function browserCommand(
+  platform: NodeJS.Platform,
+  url: string,
+): [command: string, args: string[]] {
   if (platform === 'win32') {
-    cmd = `start "" "${url}"`;
-  } else if (platform === 'darwin') {
-    cmd = `open "${url}"`;
-  } else {
-    cmd = `xdg-open "${url}"`;
+    return ['rundll32', ['url.dll,FileProtocolHandler', url]];
   }
-  exec(cmd, (err) => {
+  if (platform === 'darwin') return ['open', [url]];
+  return ['xdg-open', [url]];
+}
+
+function openBrowser(url: string): void {
+  const [command, args] = browserCommand(process.platform, url);
+  execFile(command, args, (err) => {
     if (err) {
       console.error('Could not open browser automatically.');
       console.log(`Open this URL manually:\n  ${url}`);
