@@ -23,7 +23,7 @@ import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as http from 'http';
 import * as path from 'path';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 
 import { COMPATIBILITY_DATE } from '../../src/core/constants';
 
@@ -260,20 +260,39 @@ function reportScopes(
 // Browser launcher
 // ---------------------------------------------------------------------------
 
-function openBrowser(url: string): void {
-  const platform = process.platform;
-  let cmd: string;
+/**
+ * The launcher for each platform and the arguments that carry the URL. The URL
+ * is passed as one argument with no shell in between, so nothing in it (the
+ * scopes come from the fetched OpenAPI spec) is ever parsed as a command.
+ * `start` is a cmd builtin, so Windows uses the URL protocol handler instead.
+ * The launchers are named by absolute path where the location is fixed, so
+ * neither the working directory nor PATH can substitute another program;
+ * xdg-open has no fixed location across distributions.
+ */
+function browserCommand(
+  platform: NodeJS.Platform,
+  url: string,
+): [command: string, args: string[]] {
   if (platform === 'win32') {
-    cmd = `start "" "${url}"`;
-  } else if (platform === 'darwin') {
-    cmd = `open "${url}"`;
-  } else {
-    cmd = `xdg-open "${url}"`;
+    const systemRoot = process.env.SystemRoot ?? 'C:\\Windows';
+    return [
+      path.win32.join(systemRoot, 'System32', 'rundll32.exe'),
+      ['url.dll,FileProtocolHandler', url],
+    ];
   }
-  exec(cmd, (err) => {
+  if (platform === 'darwin') return ['/usr/bin/open', [url]];
+  return ['xdg-open', [url]];
+}
+
+function openBrowser(url: string): void {
+  // Printed first: a launcher can exit cleanly without a browser opening
+  // (the Windows protocol handler reports no failure), and the login would
+  // then wait for a callback with no way to reach the page.
+  console.log(`If no browser opens, visit:\n  ${url}\n`);
+  const [command, args] = browserCommand(process.platform, url);
+  execFile(command, args, (err) => {
     if (err) {
-      console.error('Could not open browser automatically.');
-      console.log(`Open this URL manually:\n  ${url}`);
+      console.error('Could not open browser automatically; use the URL above.');
     }
   });
 }
