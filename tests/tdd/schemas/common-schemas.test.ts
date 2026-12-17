@@ -193,48 +193,17 @@ describe('Common Schemas', () => {
   });
 
   describe('cacheHitType enum validation', () => {
-    it('should accept spec-ttl', () => {
-      const data = {
-        headers: {},
-        fromCache: true,
-        stale: false,
-        cacheHitType: 'spec-ttl',
-      };
+    it.each([
+      ['spec-ttl', false],
+      ['etag-304', false],
+      ['stale-on-error', true],
+    ])('should accept %s', (cacheHitType, stale) => {
+      const data = { headers: {}, fromCache: true, stale, cacheHitType };
 
       const result = EsiResponseMetaSchema.safeParse(data);
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.cacheHitType).toBe('spec-ttl');
-      }
-    });
-
-    it('should accept etag-304', () => {
-      const data = {
-        headers: {},
-        fromCache: true,
-        stale: false,
-        cacheHitType: 'etag-304',
-      };
-
-      const result = EsiResponseMetaSchema.safeParse(data);
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.cacheHitType).toBe('etag-304');
-      }
-    });
-
-    it('should accept stale-on-error', () => {
-      const data = {
-        headers: {},
-        fromCache: true,
-        stale: true,
-        cacheHitType: 'stale-on-error',
-      };
-
-      const result = EsiResponseMetaSchema.safeParse(data);
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.cacheHitType).toBe('stale-on-error');
+        expect(result.data.cacheHitType).toBe(cacheHitType);
       }
     });
 

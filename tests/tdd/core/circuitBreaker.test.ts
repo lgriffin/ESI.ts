@@ -195,20 +195,15 @@ describe('CircuitBreaker', () => {
   });
 
   describe('rate-limit responses', () => {
-    it('should count 429 Too Many Requests as a failure', () => {
+    it.each([
+      [429, '429 Too Many Requests'],
+      [420, '420 Error Limited'],
+      [0, 'a network failure (status 0)'],
+    ])('should count %i (%s) as a failure', (status) => {
       const cb = new CircuitBreaker({ failureThreshold: 2 });
 
-      cb.recordFailure('v1/status/', 429);
-      cb.recordFailure('v1/status/', 429);
-
-      expect(cb.getState('v1/status/')).toBe('open');
-    });
-
-    it('should count 420 Error Limited as a failure', () => {
-      const cb = new CircuitBreaker({ failureThreshold: 2 });
-
-      cb.recordFailure('v1/status/', 420);
-      cb.recordFailure('v1/status/', 420);
+      cb.recordFailure('v1/status/', status);
+      cb.recordFailure('v1/status/', status);
 
       expect(cb.getState('v1/status/')).toBe('open');
     });
@@ -221,15 +216,6 @@ describe('CircuitBreaker', () => {
       cb.recordFailure('v1/status/', 404);
 
       expect(cb.getState('v1/status/')).toBe('closed');
-    });
-
-    it('should count network failures (status 0) as failures', () => {
-      const cb = new CircuitBreaker({ failureThreshold: 2 });
-
-      cb.recordFailure('v1/status/', 0);
-      cb.recordFailure('v1/status/', 0);
-
-      expect(cb.getState('v1/status/')).toBe('open');
     });
 
     it('should open circuit with mixed rate-limit and 5xx failures', () => {
