@@ -12,12 +12,23 @@ name: SonarCloud
 # `coverage` uploaded. The scan is skipped, with a notice, when the secret is
 # not set.
 #
+# Weekly, early on Saturday morning, the same analysis runs on a schedule and
+# the `scan` job then judges the result against "green": SonarCloud's quality
+# gate passes, no open issues, no security hotspots left to review, A ratings
+# for reliability, security, maintainability and hotspot review, coverage at
+# or above 90% and duplication at or below 3%. It writes the numbers to the
+# step summary and keeps one issue labelled `sonarcloud` open while the
+# project is not green, closing it on the first green week. A manual run does
+# the same. A push to master only analyses.
+#
 # Needs SonarCloud's Automatic Analysis turned off for the project; settings
 # are in config/sonar/sonar-project.properties.
 
 on:
   push:
     branches: [master]
+  schedule:
+    - cron: '30 2 * * 6'
   workflow_dispatch:
 
 permissions:
@@ -68,6 +79,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: coverage
     timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write # the weekly report's `sonarcloud` issue
     steps:
       - name: Check for the SonarCloud token
         id: token
@@ -96,11 +110,105 @@ jobs:
           name: sonar-lcov
           path: coverage/unit
 
+      # The weekly and manual runs wait for SonarCloud to finish processing
+      # the analysis, so the report below reads this analysis and not the
+      # previous one. A failed quality gate fails this step; the report then
+      # says why, so the step does not stop the job.
       - name: SonarCloud scan
+        id: scan
         if: steps.token.outputs.present == 'true'
+        continue-on-error: ${{ github.event_name != 'push' }}
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: >
             -Dproject.settings=config/sonar/sonar-project.properties
+            -Dsonar.qualitygate.wait=${{ github.event_name != 'push' }}
+
+      # Reads SonarCloud's web API with curl and jq only: no repository code
+      # runs on a runner that holds the token.
+      - name: Weekly report
+        id: report
+        if: steps.token.outputs.present == 'true' && github.event_name != 'push'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST: https://sonarcloud.io
+          PROJECT: lgriffin_ESI.ts
+        run: |
+          set -euo pipefail
+          api() { curl -fsS -u "${SONAR_TOKEN}:" "${SONAR_HOST}/api/$1"; }
+          gate=$(api "qualitygates/project_status?projectKey=${PROJECT}" | jq -r '.projectStatus.status')
+          metrics=bugs,vulnerabilities,code_smells,security_hotspots,reliability_rating,security_rating,sqale_rating,security_review_rating,coverage,duplicated_lines_density
+          api "measures/component?component=${PROJECT}&metricKeys=${metrics}" \
+            | jq '[.component.measures[] | {(.metric): (.value | tonumber)}] | add' > measures.json
+          api "issues/search?componentKeys=${PROJECT}&resolved=false&ps=1&facets=rules" > issues.json
+          api "hotspots/search?projectKey=${PROJECT}&status=TO_REVIEW&ps=1" > hotspots.json
+          issues=$(jq '.total' issues.json)
+          hotspots=$(jq '.paging.total' hotspots.json)
+          m() { jq -r ".$1 // 0" measures.json; }
+          rating() { case "$1" in 1|1.0) echo A;; 2|2.0) echo B;; 3|3.0) echo C;; 4|4.0) echo D;; *) echo E;; esac; }
+
+          problems=()
+          [ "$gate" = OK ] || problems+=("quality gate is $gate")
+          [ "$issues" -eq 0 ] || problems+=("$issues open issues")
+          [ "$hotspots" -eq 0 ] || problems+=("$hotspots security hotspots to review")
+          for r in reliability_rating security_rating sqale_rating security_review_rating; do
+            [ "$(rating "$(m $r)")" = A ] || problems+=("$r is $(rating "$(m $r)")")
+          done
+          jq -e '.coverage >= 90' measures.json > /dev/null || problems+=("coverage $(m coverage)% is under 90%")
+          jq -e '.duplicated_lines_density <= 3' measures.json > /dev/null || problems+=("duplication $(m duplicated_lines_density)% is over 3%")
+
+          {
+            echo "## SonarCloud weekly report, $(date -u +%Y-%m-%d)"
+            echo
+            if [ ${#problems[@]} -eq 0 ]; then echo "**Green.**"; else
+              echo "**Not green:**"; printf -- '- %s\n' "${problems[@]}"; fi
+            echo
+            echo "| Measure | Value |"
+            echo "|---|---|"
+            echo "| Quality gate | $gate |"
+            echo "| Open issues (bugs / vulnerabilities / code smells) | $issues ($(m bugs) / $(m vulnerabilities) / $(m code_smells)) |"
+            echo "| Security hotspots to review | $hotspots |"
+            echo "| Reliability / security / maintainability / hotspot review | $(rating "$(m reliability_rating)") / $(rating "$(m security_rating)") / $(rating "$(m sqale_rating)") / $(rating "$(m security_review_rating)") |"
+            echo "| Coverage | $(m coverage)% |"
+            echo "| Duplicated lines | $(m duplicated_lines_density)% |"
+            if [ "$issues" -gt 0 ]; then
+              echo
+              echo "| Rule | Open issues |"
+              echo "|---|---|"
+              jq -r '.facets[0].values[] | select(.count > 0) | "| `\(.val)` | \(.count) |"' issues.json
+            fi
+            echo
+            echo "[Project overview](${SONAR_HOST}/project/overview?id=${PROJECT}) · [Open issues](${SONAR_HOST}/project/issues?id=${PROJECT}&resolved=false) · [Run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+          } > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ ${#problems[@]} -eq 0 ]; then echo "green=true" >> "$GITHUB_OUTPUT"; else echo "green=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Open, update or close the report issue
+        if: steps.report.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          GREEN: ${{ steps.report.outputs.green }}
+        run: |
+          set -euo pipefail
+          gh label create sonarcloud --color "F3702A" \
+            --description "Automated: SonarCloud weekly report is not green" 2>/dev/null || true
+          open=$(gh issue list --label sonarcloud --state open --json number --jq '.[0].number // empty')
+          if [ "$GREEN" = true ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "SonarCloud is green as of $(date -u +%Y-%m-%d). Closing automatically."
+            fi
+          elif [ -n "$open" ]; then
+            gh issue comment "$open" --body-file report.md
+          else
+            gh issue create --title "sonarcloud: weekly report is not green" \
+              --label sonarcloud --body-file report.md
+          fi
+
+      - name: Fail when not green
+        if: steps.report.outputs.green == 'false'
+        run: |
+          echo "::error::SonarCloud is not green; see the step summary and the issue labelled sonarcloud."
+          exit 1

@@ -79,6 +79,7 @@ const WRITE_SCOPES: Record<string, string[]> = {
   ],
   'release.yml#dispatch-canary': ['actions'],
   'scorecard.yml#analysis': ['security-events', 'id-token'],
+  'sonarcloud.yml#scan': ['issues'], // weekly report issue
   'spec-refresh.yml#refresh': ['contents'],
 };
 
