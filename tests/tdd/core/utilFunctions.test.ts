@@ -78,12 +78,12 @@ describe('sleep', () => {
 
 describe('retryDelay', () => {
   it.each([
-    [0.5, 1000, 'no jitter'],
-    [0, 750, 'minimum jitter'],
-    [1, 1250, 'maximum jitter'],
+    [1000, 0.5, 'no jitter'],
+    [750, 0, 'minimum jitter'],
+    [1250, 1, 'maximum jitter'],
   ])(
-    'returns the base delay at attempt 0 with Math.random() = %d as %d (%s)',
-    (random, expected) => {
+    'returns %d at attempt 0 with Math.random() = %d (%s)',
+    (expected, random) => {
       jest.spyOn(Math, 'random').mockReturnValue(random);
       const delay = retryDelay(0, 1000, 30000);
       expect(delay).toBe(expected);
