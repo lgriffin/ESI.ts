@@ -5,6 +5,56 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [12.6.0](https://github.com/lgriffin/ESI.ts/compare/v12.5.0...v12.6.0) (2026-12-18)
+
+
+### Added
+
+* **market:** filter a region's order book by type and side ([4c79167](https://github.com/lgriffin/ESI.ts/commit/4c79167feaa93b85fe0f4efeaa21afe042d0de22))
+* **mcp:** add an MCP server and agent skill over the custom clients ([5c4a005](https://github.com/lgriffin/ESI.ts/commit/5c4a0057cd3934543443fecdb4c2673ac3d835aa))
+* **mcp:** add an MCP server and agent skill over the custom clients ([effb4c2](https://github.com/lgriffin/ESI.ts/commit/effb4c2c52f97a1135e70163b76c02abfd26c105))
+
+
+### Fixed
+
+* **deps:** clear the cross-spawn, glob and minimatch advisories ([#809](https://github.com/lgriffin/ESI.ts/issues/809)) ([#812](https://github.com/lgriffin/ESI.ts/issues/812)) ([0569e6a](https://github.com/lgriffin/ESI.ts/commit/0569e6aee9ca3345066bf6165d2f742c540f1821))
+* **deps:** override semver to patched releases ([#822](https://github.com/lgriffin/ESI.ts/issues/822)) ([#823](https://github.com/lgriffin/ESI.ts/issues/823)) ([23a1213](https://github.com/lgriffin/ESI.ts/commit/23a1213c4c0ecde46f8dc2c2df3143e4098d67ad))
+* **mcp:** address review: item cap, redaction, missing peer, one fetch ([fa13582](https://github.com/lgriffin/ESI.ts/commit/fa13582e797a25cdc199deeab05eb0d12ecb17b8))
+
+
+### Changed
+
+* **build:** type-check and emit declarations with TypeScript 7 beside 6 ([#815](https://github.com/lgriffin/ESI.ts/issues/815)) ([7cf5e36](https://github.com/lgriffin/ESI.ts/commit/7cf5e368f4a3ca04899ddf72cc5fdde0479260ef)), closes [#562](https://github.com/lgriffin/ESI.ts/issues/562)
+* **ci:** bump actions/setup-node ([#816](https://github.com/lgriffin/ESI.ts/issues/816)) ([ad092ff](https://github.com/lgriffin/ESI.ts/commit/ad092ff5ff4a20a8e05cf6d3a97cb3cbd90b1879))
+* **ci:** bump the github-actions group across 1 directory with 3 updates ([#811](https://github.com/lgriffin/ESI.ts/issues/811)) ([ac09a8b](https://github.com/lgriffin/ESI.ts/commit/ac09a8beb59d6944b36cc862f458f29edfe8b6b0))
+* clear SonarCloud's mechanical code smells in src ([#826](https://github.com/lgriffin/ESI.ts/issues/826)) ([bcc87ad](https://github.com/lgriffin/ESI.ts/commit/bcc87adb2ed332adacc85a6be6010dcb45f26e89))
+* **deps:** bump the major group with 2 updates ([#808](https://github.com/lgriffin/ESI.ts/issues/808)) ([ac6b831](https://github.com/lgriffin/ESI.ts/commit/ac6b831ee68affd68a4d6d1baf21b3ab2c6438b6))
+* **deps:** bump the minor group across 1 directory with 5 updates ([89ee8a0](https://github.com/lgriffin/ESI.ts/commit/89ee8a03f8088ab63d82ef40e0619075595570a8))
+* **deps:** bump the minor group across 1 directory with 5 updates ([0521503](https://github.com/lgriffin/ESI.ts/commit/0521503752b157338acdfa85802c4598bf294923))
+* **deps:** bump the minor group with 3 updates ([#807](https://github.com/lgriffin/ESI.ts/issues/807)) ([67dda5c](https://github.com/lgriffin/ESI.ts/commit/67dda5ce20be58410dc01ea4d8c7ef4ca649a585))
+* **deps:** bump the minor group with 4 updates ([#821](https://github.com/lgriffin/ESI.ts/issues/821)) ([548229a](https://github.com/lgriffin/ESI.ts/commit/548229a59289aa52540d56dd3632f98edc22c9ee))
+* **deps:** bump the minor group with 6 updates ([#814](https://github.com/lgriffin/ESI.ts/issues/814)) ([dc927c4](https://github.com/lgriffin/ESI.ts/commit/dc927c442aa1ae6427c1cf658da2c6b932fd4007))
+* **deps:** sync the lockfile with the esi-mcp bin and MCP SDK peer ([c1bab8f](https://github.com/lgriffin/ESI.ts/commit/c1bab8fd1cd2cd56d7c8d939b1f435075316e762))
+* request objects for the pipeline stages, smaller retry and rate-limit steps ([#828](https://github.com/lgriffin/ESI.ts/issues/828)) ([0809a41](https://github.com/lgriffin/ESI.ts/commit/0809a414e72abbda98525c20f08b5837dac5f360))
+* **security:** triage SonarCloud security hotspots ([#818](https://github.com/lgriffin/ESI.ts/issues/818)) ([d3a3edc](https://github.com/lgriffin/ESI.ts/commit/d3a3edca741f6cc3b91a9ed303d077064374480c))
+* **spec:** refresh generated spec hash for [#820](https://github.com/lgriffin/ESI.ts/issues/820) ([#824](https://github.com/lgriffin/ESI.ts/issues/824)) ([f12d804](https://github.com/lgriffin/ESI.ts/commit/f12d804b976adc51b8c65d758c058bb42c6f1c73))
+
+
+### Documentation
+
+* add SonarCloud badges and link to the README ([#819](https://github.com/lgriffin/ESI.ts/issues/819)) ([710d246](https://github.com/lgriffin/ESI.ts/commit/710d2467f8b5cf7f85283944b4ed1c7d16fbdc1b))
+* **market:** getMarketOrders returns every page, not the first ([92ed6d4](https://github.com/lgriffin/ESI.ts/commit/92ed6d45c6e4299b54e3ae700ee6c1ab2552cb35))
+* recount test files for the new MCP surface test ([fccaae2](https://github.com/lgriffin/ESI.ts/commit/fccaae2fb684069887a222d4e8536b55e1afd306))
+
+
+### Testing
+
+* **bdd:** rules for the logger's '?' and escaped-JSON redaction ([#810](https://github.com/lgriffin/ESI.ts/issues/810)) ([#813](https://github.com/lgriffin/ESI.ts/issues/813)) ([c60f3dc](https://github.com/lgriffin/ESI.ts/commit/c60f3dc5df98e01a3612c49cb1880ea9414ce10a))
+* **mcp:** build fake tokens at run time in redaction tests ([edb4466](https://github.com/lgriffin/ESI.ts/commit/edb4466fbac3327cbca224407cb171644eec04d1))
+* **mcp:** use a low-entropy fake token in the BDD support ([7287923](https://github.com/lgriffin/ESI.ts/commit/72879231a066a46f1f35e188972a7e7806bf321d))
+* **mcp:** use every exported ./mcp name and the two root additions ([34f5fa5](https://github.com/lgriffin/ESI.ts/commit/34f5fa517f6396b9a3bc0bd70c51702f3061b694))
+* parameterise five repeated test groups (SonarCloud S5976) ([#827](https://github.com/lgriffin/ESI.ts/issues/827)) ([efb37de](https://github.com/lgriffin/ESI.ts/commit/efb37deb71985c4cdbd72efa1032ee0267dcf708))
+
 ## [12.5.0](https://github.com/lgriffin/ESI.ts/compare/v12.4.1...v12.5.0) (2026-11-25)
 
 
