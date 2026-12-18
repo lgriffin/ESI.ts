@@ -18,8 +18,10 @@ name: SonarCloud
 # for reliability, security, maintainability and hotspot review, coverage at
 # or above 90% and duplication at or below 3%. It writes the numbers to the
 # step summary and keeps one issue labelled `sonarcloud` open while the
-# project is not green, closing it on the first green week. A manual run does
-# the same. A push to master only analyses.
+# project is not green, closing it on the first green week. A manual run on
+# master does the same (on another branch it only analyses). It judges only
+# the analysis this run published, and fails without touching the issue when
+# there is none. A push to master only analyses.
 #
 # Needs SonarCloud's Automatic Analysis turned off for the project; settings
 # are in config/sonar/sonar-project.properties.
@@ -130,7 +132,10 @@ jobs:
       # runs on a runner that holds the token.
       - name: Weekly report
         id: report
-        if: steps.token.outputs.present == 'true' && github.event_name != 'push'
+        if: >-
+          steps.token.outputs.present == 'true' &&
+          github.event_name != 'push' &&
+          github.ref == 'refs/heads/master'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST: https://sonarcloud.io
@@ -138,7 +143,24 @@ jobs:
         run: |
           set -euo pipefail
           api() { curl -fsS -u "${SONAR_TOKEN}:" "${SONAR_HOST}/api/$1"; }
-          gate=$(api "qualitygates/project_status?projectKey=${PROJECT}" | jq -r '.projectStatus.status')
+
+          # Judge this run's analysis only. The scanner leaves the ID of the
+          # server task it submitted in report-task.txt; without it, or when
+          # that task did not succeed, the scan never published and the API
+          # would answer with last week's numbers. Fail closed: the issue
+          # step does not run, so an open issue stays open.
+          task_file=.scannerwork/report-task.txt
+          if [ ! -f "$task_file" ]; then
+            echo "::error::The scanner published no analysis ($task_file missing); not reporting stale numbers."
+            exit 1
+          fi
+          task_id=$(sed -n 's/^ceTaskId=//p' "$task_file")
+          task_status=$(api "ce/task?id=${task_id}" | jq -r '.task.status')
+          if [ "$task_status" != SUCCESS ]; then
+            echo "::error::SonarCloud task ${task_id} is ${task_status}, not SUCCESS; not reporting stale numbers."
+            exit 1
+          fi
+          gate=$(api "qualitygates/project_status?analysisId=$(api "ce/task?id=${task_id}" | jq -r '.task.analysisId')" | jq -r '.projectStatus.status')
           metrics=bugs,vulnerabilities,code_smells,security_hotspots,reliability_rating,security_rating,sqale_rating,security_review_rating,coverage,duplicated_lines_density
           api "measures/component?component=${PROJECT}&metricKeys=${metrics}" \
             | jq '[.component.measures[] | {(.metric): (.value | tonumber)}] | add' > measures.json
@@ -156,8 +178,12 @@ jobs:
           for r in reliability_rating security_rating sqale_rating security_review_rating; do
             [ "$(rating "$(m $r)")" = A ] || problems+=("$r is $(rating "$(m $r)")")
           done
-          jq -e '.coverage >= 90' measures.json > /dev/null || problems+=("coverage $(m coverage)% is under 90%")
-          jq -e '.duplicated_lines_density <= 3' measures.json > /dev/null || problems+=("duplication $(m duplicated_lines_density)% is over 3%")
+          for metric in coverage duplicated_lines_density reliability_rating security_rating sqale_rating security_review_rating; do
+            jq -e --arg k "$metric" '.[$k] | type == "number"' measures.json > /dev/null \
+              || problems+=("SonarCloud reported no $metric")
+          done
+          jq -e '.coverage == null or .coverage >= 90' measures.json > /dev/null || problems+=("coverage $(m coverage)% is under 90%")
+          jq -e '.duplicated_lines_density == null or .duplicated_lines_density <= 3' measures.json > /dev/null || problems+=("duplication $(m duplicated_lines_density)% is over 3%")
 
           {
             echo "## SonarCloud weekly report, $(date -u +%Y-%m-%d)"
