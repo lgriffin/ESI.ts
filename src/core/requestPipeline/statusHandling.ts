@@ -1,10 +1,9 @@
 import { ApiClient } from '../ApiClient';
-import { EsiError } from '../util/error';
+import { EsiError, toEsiError } from '../util/error';
 import { logInfo, logWarn, logError } from '../logger/clientLog';
 import { ICache } from '../cache/ICache';
 import { buildCacheKey } from '../cache/cacheKey';
 import { ParsedHeaders } from '../util/headersUtil';
-import { toEsiError } from '../util/error';
 import { tryStaleCacheResponse, EsiHandlerResponse } from './cachePolicy';
 
 export const STATUS_MESSAGES: Record<number, string> = {

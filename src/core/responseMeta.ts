@@ -69,18 +69,24 @@ export function buildResponseMeta(response: EsiHandlerResponse): ResponseMeta {
     meta.contentLanguage = headers['content-language'];
   if (headers['x-ratelimit-remaining']) {
     meta.rateLimit = {
-      remaining: parseInt(headers['x-ratelimit-remaining'], 10),
-      limit: parseInt(headers['x-ratelimit-limit'] ?? '0', 10),
-      used: parseInt(headers['x-ratelimit-used'] ?? '0', 10),
+      remaining: Number.parseInt(headers['x-ratelimit-remaining'], 10),
+      limit: Number.parseInt(headers['x-ratelimit-limit'] ?? '0', 10),
+      used: Number.parseInt(headers['x-ratelimit-used'] ?? '0', 10),
       group: headers['x-ratelimit-group'] ?? null,
     };
   }
   if (headers['etag']) meta.etag = headers['etag'];
-  if (headers['x-pages']) meta.pages = parseInt(headers['x-pages'], 10);
+  if (headers['x-pages']) meta.pages = Number.parseInt(headers['x-pages'], 10);
   if (headers['expires']) meta.expires = headers['expires'];
   if (headers['x-esi-error-limit-remain'])
-    meta.errorLimitRemain = parseInt(headers['x-esi-error-limit-remain'], 10);
+    meta.errorLimitRemain = Number.parseInt(
+      headers['x-esi-error-limit-remain'],
+      10,
+    );
   if (headers['x-esi-error-limit-reset'])
-    meta.errorLimitReset = parseInt(headers['x-esi-error-limit-reset'], 10);
+    meta.errorLimitReset = Number.parseInt(
+      headers['x-esi-error-limit-reset'],
+      10,
+    );
   return meta;
 }

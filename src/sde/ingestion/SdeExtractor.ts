@@ -39,7 +39,7 @@ function findEntry(
  * `dir`. Absolute names, drive letters and `..` segments that climb out fail.
  */
 function landsInside(dir: string, entryName: string): boolean {
-  const name = entryName.replace(/\\/g, '/');
+  const name = entryName.replaceAll('\\', '/');
   if (name.startsWith('/') || /^[A-Za-z]:/.test(name)) return false;
   const root = path.resolve(dir);
   const target = path.resolve(root, name);

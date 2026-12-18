@@ -49,7 +49,7 @@ const ACCEPTED_LIMIT = 64;
 
 function identityOf(client: ApiClient, header: string): Identity {
   const known = identities.get(client);
-  if (known && known.header === header) return known;
+  if (known?.header === header) return known;
   const identity = {
     header,
     claimed: callerIdentity(header),

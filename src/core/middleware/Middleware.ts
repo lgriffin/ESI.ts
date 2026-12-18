@@ -28,7 +28,7 @@ export type ResponseInterceptor = (
 export class MiddlewareManager {
   private requestInterceptors: RequestInterceptor[] = [];
   private responseInterceptors: ResponseInterceptor[] = [];
-  private withheld = new Set<string>();
+  private readonly withheld = new Set<string>();
 
   /**
    * Removes the named request headers after every request interceptor has

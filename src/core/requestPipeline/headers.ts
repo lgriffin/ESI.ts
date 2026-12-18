@@ -14,7 +14,7 @@ export const parseCacheControlTtl = (
   const cacheControl = headers['cache-control'] ?? headers['Cache-Control'];
   if (!cacheControl) return undefined;
   const match = /max-age=(\d+)/.exec(cacheControl);
-  return match ? parseInt(match[1]!, 10) * 1000 : undefined;
+  return match ? Number.parseInt(match[1]!, 10) * 1000 : undefined;
 };
 
 /** Printable ASCII and tab: a header value fetch accepts on every runtime. */

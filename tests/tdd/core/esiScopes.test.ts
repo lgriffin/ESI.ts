@@ -9,22 +9,15 @@ describe('ESI Scope Metadata', () => {
     expect(keys.length).toBeGreaterThan(50);
   });
 
-  it('should map wallet endpoint to wallet scope', () => {
-    const scopes = esiEndpointScopes['GET:characters/{character_id}/wallet'];
+  it.each([
+    ['wallet', 'esi-wallet.read_character_wallet.v1'],
+    ['assets', 'esi-assets.read_assets.v1'],
+    ['mail', 'esi-mail.read_mail.v1'],
+  ])('should map the %s endpoint to %s', (resource, scope) => {
+    const scopes =
+      esiEndpointScopes[`GET:characters/{character_id}/${resource}`];
     expect(scopes).toBeDefined();
-    expect(scopes).toContain('esi-wallet.read_character_wallet.v1' as EsiScope);
-  });
-
-  it('should map assets endpoint to assets scope', () => {
-    const scopes = esiEndpointScopes['GET:characters/{character_id}/assets'];
-    expect(scopes).toBeDefined();
-    expect(scopes).toContain('esi-assets.read_assets.v1' as EsiScope);
-  });
-
-  it('should map mail endpoint to mail scope', () => {
-    const scopes = esiEndpointScopes['GET:characters/{character_id}/mail'];
-    expect(scopes).toBeDefined();
-    expect(scopes).toContain('esi-mail.read_mail.v1' as EsiScope);
+    expect(scopes).toContain(scope as EsiScope);
   });
 
   it('should not include public endpoints', () => {

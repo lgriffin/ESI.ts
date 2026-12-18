@@ -116,7 +116,7 @@ export function createClient<T extends EndpointMap>(
         }
 
         if (def.cursorPagination) {
-          const lastArg = args[args.length - 1];
+          const lastArg = args.at(-1);
           const isCursorArg =
             lastArg != null &&
             typeof lastArg === 'object' &&

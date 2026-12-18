@@ -39,7 +39,7 @@ function pageCount(
   header: string | undefined,
   firstPage: unknown[],
 ): PageCount {
-  const reported = parseInt(header || '1', 10);
+  const reported = Number.parseInt(header || '1', 10);
   if (reported > MAX_PAGES && client.getIncompletePages() === 'throw') {
     incompleteWalk(client, `${client.getLink()}/${endpoint}`, {
       reason: 'page-cap',

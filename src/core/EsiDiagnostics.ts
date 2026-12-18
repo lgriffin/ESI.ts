@@ -26,9 +26,9 @@ export interface CircuitBreakerStats {
 
 export class EsiDiagnostics {
   constructor(
-    private apiClient: ApiClient,
-    private etagCacheEnabled: boolean,
-    private deduplicator: IDeduplicator | null,
+    private readonly apiClient: ApiClient,
+    private readonly etagCacheEnabled: boolean,
+    private readonly deduplicator: IDeduplicator | null,
   ) {}
 
   getCacheStats(): CacheStats | null {

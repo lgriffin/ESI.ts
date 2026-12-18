@@ -28,7 +28,7 @@ export function parseWarning(
     /^(\d{3}) - ([^ ].+[^ ])$/.exec(value);
   if (!match) return null;
   const [, code, message] = match;
-  return { code: parseInt(code!, 10), message: message! };
+  return { code: Number.parseInt(code!, 10), message: message! };
 }
 
 export function parseHeaders(fetchHeaders: Headers): ParsedHeaders {
@@ -42,7 +42,7 @@ export function parseHeaders(fetchHeaders: Headers): ParsedHeaders {
 
   return {
     raw,
-    xPages: parseInt(raw['x-pages'] ?? '1', 10),
+    xPages: Number.parseInt(raw['x-pages'] ?? '1', 10),
     etag: raw['etag'] ?? null,
     cacheControl: raw['cache-control'] ?? null,
     expires: raw['expires'] ?? null,

@@ -1,7 +1,6 @@
 import { ApiClient } from '../core/ApiClient';
 import {
   createClient,
-  CreateClientOptions,
   WithMetadata,
   WithSafeMode,
 } from '../core/endpoints/createClient';
@@ -123,11 +122,9 @@ export abstract class BaseEsiClient<T extends EndpointMap> {
     // eslint-disable-next-line sonarjs/use-type-alias
     Omit<this, 'withMetadata' | 'withSafeMode' | 'diagnostics' | 'shutdown'>
   > {
-    if (!this._metaApi) {
-      this._metaApi = createClient(this._client, this._endpoints, {
-        returnMetadata: true,
-      });
-    }
+    this._metaApi ??= createClient(this._client, this._endpoints, {
+      returnMetadata: true,
+    });
     return this._metaApi as unknown as WithMetadata<
       Omit<this, 'withMetadata' | 'withSafeMode' | 'diagnostics' | 'shutdown'>
     >;
@@ -136,11 +133,9 @@ export abstract class BaseEsiClient<T extends EndpointMap> {
   withSafeMode(): WithSafeMode<
     Omit<this, 'withMetadata' | 'withSafeMode' | 'diagnostics' | 'shutdown'>
   > {
-    if (!this._safeApi) {
-      this._safeApi = createClient(this._client, this._endpoints, {
-        safeMode: true,
-      });
-    }
+    this._safeApi ??= createClient(this._client, this._endpoints, {
+      safeMode: true,
+    });
     return this._safeApi as unknown as WithSafeMode<
       Omit<this, 'withMetadata' | 'withSafeMode' | 'diagnostics' | 'shutdown'>
     >;
