@@ -5,10 +5,21 @@ import { ParsedHeaders } from '../util/headersUtil';
 import {
   PaginationHandler,
   PageFetcher,
+  PageRequest,
 } from '../pagination/PaginationHandler';
 import { CursorTokens } from '../pagination/CursorPaginationHandler';
-import { ICache } from '../cache/ICache';
-import { cacheResponse, EsiHandlerResponse } from './cachePolicy';
+import {
+  cacheResponse,
+  CacheWriteContext,
+  EsiHandlerResponse,
+} from './cachePolicy';
+
+/** The first page of an offset-paginated response, already fetched. */
+export interface FirstPage {
+  parsed: ParsedHeaders;
+  data: unknown;
+  url: string;
+}
 
 /**
  * Handle cursor-based pagination. Returns null if the response
@@ -38,20 +49,15 @@ export function handleCursorPagination(
  */
 export async function handleOffsetPagination(
   client: ApiClient,
-  endpoint: string,
-  method: string,
-  requiresAuth: boolean,
-  parsed: ParsedHeaders,
-  data: unknown,
-  body: unknown,
-  url: string,
-  useETag: boolean,
+  request: PageRequest,
+  firstPage: FirstPage,
   pageFetch: PageFetcher,
-  resolveCache: (client: ApiClient) => ICache | null,
-  templatePath?: string,
-  sentAtWriteGeneration?: number,
-  authorization?: string,
+  context: Omit<CacheWriteContext, 'requiresAuth' | 'templatePath'>,
 ): Promise<EsiHandlerResponse> {
+  const { endpoint, method, requiresAuth, body, templatePath } = request;
+  const { parsed, data, url } = firstPage;
+  const { useETag, resolveCache, sentAtWriteGeneration, authorization } =
+    context;
   const totalPages = parsed.xPages;
 
   if (totalPages <= 1) {
@@ -68,31 +74,21 @@ export async function handleOffsetPagination(
     const firstPageData = Array.isArray(data) ? data : [data];
     const allData = await PaginationHandler.fetchRemainingPages(
       client,
-      endpoint,
-      method,
-      requiresAuth,
+      { endpoint, method, requiresAuth, body, templatePath },
       firstPageData,
       totalPages,
-      body,
       { where: url },
       pageFetch,
-      templatePath,
     );
 
-    cacheResponse(
-      client,
-      url,
-      method,
-      endpoint,
-      parsed,
-      allData,
+    cacheResponse(client, url, method, endpoint, parsed, allData, {
       useETag,
       resolveCache,
       templatePath,
       requiresAuth,
       sentAtWriteGeneration,
       authorization,
-    );
+    });
     return { headers: parsed.raw, body: allData, status: 200 };
   } catch (paginationError: unknown) {
     const msg =

@@ -99,7 +99,10 @@ describe('Retry with exponential backoff', () => {
       headers: standardHeaders(),
     });
 
-    const result = await handleRequest(client, 'v1/status/', 'GET');
+    const result = await handleRequest(client, {
+      endpoint: 'v1/status/',
+      method: 'GET',
+    });
     expect(result.body).toEqual({ players: 100 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(sleepSpy.mock.calls).toEqual([[10]]);
@@ -118,7 +121,10 @@ describe('Retry with exponential backoff', () => {
       headers: standardHeaders(),
     });
 
-    const pending = handleRequest(client, 'v1/status/', 'GET');
+    const pending = handleRequest(client, {
+      endpoint: 'v1/status/',
+      method: 'GET',
+    });
 
     await jest.advanceTimersByTimeAsync(39);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -138,7 +144,10 @@ describe('Retry with exponential backoff', () => {
       headers: standardHeaders(),
     });
 
-    const result = await handleRequest(client, 'v1/status/', 'GET');
+    const result = await handleRequest(client, {
+      endpoint: 'v1/status/',
+      method: 'GET',
+    });
     expect(result.body).toEqual({ players: 100 });
     expect(sleepSpy.mock.calls).toEqual([[10]]);
   });
@@ -152,7 +161,10 @@ describe('Retry with exponential backoff', () => {
       headers: standardHeaders(),
     });
 
-    const result = await handleRequest(client, 'v1/status/', 'GET');
+    const result = await handleRequest(client, {
+      endpoint: 'v1/status/',
+      method: 'GET',
+    });
     expect(result.body).toEqual({ players: 100 });
     expect(sleepSpy.mock.calls).toEqual([[10]]);
   });
@@ -166,7 +178,7 @@ describe('Retry with exponential backoff', () => {
     }
 
     try {
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
       fail('Should have thrown');
     } catch (e) {
       expect(e).toBeInstanceOf(EsiError);
@@ -186,9 +198,9 @@ describe('Retry with exponential backoff', () => {
       });
     }
 
-    await expect(handleRequest(client, 'v1/status/', 'GET')).rejects.toThrow(
-      EsiError,
-    );
+    await expect(
+      handleRequest(client, { endpoint: 'v1/status/', method: 'GET' }),
+    ).rejects.toThrow(EsiError);
     expect(sleepSpy.mock.calls).toEqual([[10], [20], [25]]);
   });
 
@@ -199,7 +211,7 @@ describe('Retry with exponential backoff', () => {
     });
 
     try {
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
       fail('Should have thrown');
     } catch (e) {
       expect(e).toBeInstanceOf(EsiError);
@@ -216,7 +228,7 @@ describe('Retry with exponential backoff', () => {
     });
 
     try {
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
       fail('Should have thrown');
     } catch (e) {
       expect((e as EsiError).statusCode).toBe(403);
@@ -231,7 +243,7 @@ describe('Retry with exponential backoff', () => {
     });
 
     try {
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
       fail('Should have thrown');
     } catch (e) {
       expect((e as EsiError).statusCode).toBe(404);
@@ -246,7 +258,11 @@ describe('Retry with exponential backoff', () => {
     });
 
     try {
-      await handleRequest(client, 'v1/universe/names/', 'POST', [1, 2]);
+      await handleRequest(client, {
+        endpoint: 'v1/universe/names/',
+        method: 'POST',
+        body: [1, 2],
+      });
       fail('Should have thrown');
     } catch (e) {
       expect((e as EsiError).statusCode).toBe(502);
@@ -270,12 +286,11 @@ describe('Retry with exponential backoff', () => {
       headers: standardHeaders(),
     });
 
-    const result = await handleRequest(
-      client,
-      'v1/universe/names/',
-      'POST',
-      [1],
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'v1/universe/names/',
+      method: 'POST',
+      body: [1],
+    });
     expect(result.body).toEqual([{ id: 1, name: 'Test' }]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(sleepSpy.mock.calls).toEqual([[10]]);
@@ -295,13 +310,13 @@ describe('Retry with exponential backoff', () => {
     });
 
     try {
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
     } catch {
       // Trip the circuit
     }
 
     try {
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
       fail('Should have thrown CircuitOpenError');
     } catch (e) {
       expect(e).toBeInstanceOf(CircuitOpenError);
@@ -317,7 +332,7 @@ describe('Retry with exponential backoff', () => {
     });
 
     try {
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
       fail('Should have thrown');
     } catch (e) {
       expect((e as EsiError).statusCode).toBe(502);

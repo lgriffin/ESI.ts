@@ -39,35 +39,9 @@ export class RetryStrategy implements IRetryStrategy {
           throw error;
         }
 
-        if (
-          !refreshAttempted &&
-          error instanceof EsiError &&
-          error.statusCode === 401 &&
-          context.requiresAuth &&
-          context.refreshToken
-        ) {
+        if (!refreshAttempted && this.isRefreshable(error, context)) {
           refreshAttempted = true;
-          logInfo(context.client, 'Received 401, attempting token refresh...', {
-            endpoint: context.endpoint,
-          });
-          try {
-            await context.refreshToken();
-          } catch (refreshError: unknown) {
-            if (refreshError instanceof EsiError) {
-              throw refreshError;
-            }
-            const msg =
-              refreshError instanceof Error
-                ? refreshError.message
-                : String(refreshError);
-            logError(context.client, `Token refresh failed: ${msg}`, {
-              endpoint: context.endpoint,
-            });
-            throw new EsiTokenRefreshError(refreshError);
-          }
-          logInfo(context.client, 'Token refreshed, retrying request', {
-            endpoint: context.endpoint,
-          });
+          await this.refreshToken(context);
           // Re-enter the loop so post-refresh failures use normal retry/error handling
           // (and are never mislabeled as TOKEN_REFRESH_FAILED).
           attempt--;
@@ -80,14 +54,7 @@ export class RetryStrategy implements IRetryStrategy {
           canRetryMethod &&
           attempt < this.maxRetries
         ) {
-          const delay = retryDelay(attempt, this.baseDelayMs, this.maxDelayMs);
-          logWarn(
-            context.client,
-            `Request to ${context.endpoint} failed (${error.statusCode}), retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${this.maxRetries})`,
-            { method: context.method, statusCode: error.statusCode },
-          );
-          const clock = context.client?.getClock();
-          await (clock ? clock.sleep(delay) : sleep(delay));
+          await this.backOff(error, attempt, context);
           lastError = error;
           continue;
         }
@@ -97,5 +64,64 @@ export class RetryStrategy implements IRetryStrategy {
     }
 
     throw lastError;
+  }
+
+  /** A 401 on an authenticated request that has a way to refresh its token. */
+  private isRefreshable(
+    error: unknown,
+    context: RetryContext,
+  ): context is RetryContext & { refreshToken: () => Promise<void> } {
+    return (
+      error instanceof EsiError &&
+      error.statusCode === 401 &&
+      context.requiresAuth &&
+      !!context.refreshToken
+    );
+  }
+
+  /**
+   * Refresh the token once. An EsiError from the refresh is rethrown as it
+   * is; anything else becomes an EsiTokenRefreshError.
+   */
+  private async refreshToken(
+    context: RetryContext & { refreshToken: () => Promise<void> },
+  ): Promise<void> {
+    logInfo(context.client, 'Received 401, attempting token refresh...', {
+      endpoint: context.endpoint,
+    });
+    try {
+      await context.refreshToken();
+    } catch (refreshError: unknown) {
+      if (refreshError instanceof EsiError) {
+        throw refreshError;
+      }
+      const msg =
+        refreshError instanceof Error
+          ? refreshError.message
+          : String(refreshError);
+      logError(context.client, `Token refresh failed: ${msg}`, {
+        endpoint: context.endpoint,
+      });
+      throw new EsiTokenRefreshError(refreshError);
+    }
+    logInfo(context.client, 'Token refreshed, retrying request', {
+      endpoint: context.endpoint,
+    });
+  }
+
+  /** Wait out the backoff before the next attempt, on the client's clock. */
+  private async backOff(
+    error: EsiError,
+    attempt: number,
+    context: RetryContext,
+  ): Promise<void> {
+    const delay = retryDelay(attempt, this.baseDelayMs, this.maxDelayMs);
+    logWarn(
+      context.client,
+      `Request to ${context.endpoint} failed (${error.statusCode}), retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${this.maxRetries})`,
+      { method: context.method, statusCode: error.statusCode },
+    );
+    const clock = context.client?.getClock();
+    await (clock ? clock.sleep(delay) : sleep(delay));
   }
 }

@@ -34,14 +34,17 @@ describe('requestPipeline/fetchExecution branch coverage', () => {
     const run = () =>
       executeSingleFetch(
         client,
-        'v1/status/',
-        'GET',
-        undefined,
-        false,
-        false,
-        resolveCache,
-        resolveRl,
-        resolveCb,
+        {
+          endpoint: 'v1/status/',
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+        },
+        {
+          resolveCache,
+          resolveRateLimiter: resolveRl,
+          resolveCircuitBreaker: resolveCb,
+        },
       );
 
     it('wraps a rejected fetch in a status-0 EsiError that keeps the cause', async () => {
@@ -91,14 +94,17 @@ describe('requestPipeline/fetchExecution branch coverage', () => {
     const run = (requiresAuth = false) =>
       executeSingleFetch(
         client,
-        'characters/1/wallet/',
-        'GET',
-        undefined,
-        requiresAuth,
-        false,
-        resolveCache,
-        resolveRl,
-        resolveCb,
+        {
+          endpoint: 'characters/1/wallet/',
+          method: 'GET',
+          requiresAuth,
+          useETag: false,
+        },
+        {
+          resolveCache,
+          resolveRateLimiter: resolveRl,
+          resolveCircuitBreaker: resolveCb,
+        },
       );
 
     it('asks fetch not to follow redirects', async () => {
@@ -228,14 +234,17 @@ describe('requestPipeline/fetchExecution branch coverage', () => {
       await expect(
         executeSingleFetch(
           client,
-          'v1/status/',
-          'GET',
-          undefined,
-          false,
-          false,
-          resolveCache,
-          resolveThrowingRl,
-          resolveCb,
+          {
+            endpoint: 'v1/status/',
+            method: 'GET',
+            requiresAuth: false,
+            useETag: false,
+          },
+          {
+            resolveCache,
+            resolveRateLimiter: resolveThrowingRl,
+            resolveCircuitBreaker: resolveCb,
+          },
         ),
       ).rejects.toThrow('rate limit error');
 
@@ -263,16 +272,18 @@ describe('requestPipeline/fetchExecution branch coverage', () => {
 
       await executeSingleFetch(
         client,
-        'v1/characters/123/assets/',
-        'GET',
-        undefined,
-        false,
-        false,
-        resolveCache,
-        resolveRl,
-        resolveCb,
-        undefined,
-        'characters/{characterId}/assets',
+        {
+          endpoint: 'v1/characters/123/assets/',
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+          templatePath: 'characters/{characterId}/assets',
+        },
+        {
+          resolveCache,
+          resolveRateLimiter: resolveRl,
+          resolveCircuitBreaker: resolveCb,
+        },
       );
 
       expect(recordSuccessMock).toHaveBeenCalledWith(

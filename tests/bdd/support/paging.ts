@@ -141,12 +141,9 @@ export function walkProjects(
 ): Promise<unknown[]> {
   return CursorPaginationHandler.fetchAll(
     api,
-    PROJECTS_PATH,
-    'GET',
-    true,
+    { endpoint: PROJECTS_PATH, method: 'GET', requiresAuth: true },
     [firstProject],
     { before: null, after },
-    undefined,
     { maxPages: 3 },
     pageFetch,
   );

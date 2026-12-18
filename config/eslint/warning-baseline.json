@@ -217,9 +217,6 @@
     "src/core/BatchRequestHandler.ts": {
       "security/detect-object-injection": 1
     },
-    "src/core/RetryStrategy.ts": {
-      "sonarjs/cognitive-complexity": 1
-    },
     "src/core/logger/ConsoleLogger.ts": {
       "security/detect-object-injection": 1
     },
@@ -240,9 +237,6 @@
     },
     "src/core/requestPipeline/cachePolicy.ts": {
       "security/detect-object-injection": 1
-    },
-    "src/core/requestPipeline/fetchExecution.ts": {
-      "sonarjs/cognitive-complexity": 1
     },
     "src/core/util/concurrency.ts": {
       "security/detect-object-injection": 3

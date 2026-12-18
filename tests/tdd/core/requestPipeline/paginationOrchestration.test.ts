@@ -61,16 +61,10 @@ describe('requestPipeline/paginationOrchestration', () => {
 
       const result = await handleOffsetPagination(
         client,
-        'alliances',
-        'GET',
-        false,
-        parsed,
-        [{ id: 1 }],
-        undefined,
-        `${BASE_URL}/alliances`,
-        true,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
+        { parsed, data: [{ id: 1 }], url: `${BASE_URL}/alliances` },
         pageFetch,
-        resolveCache,
+        { useETag: true, resolveCache },
       );
 
       expect(result.status).toBe(200);
@@ -87,16 +81,10 @@ describe('requestPipeline/paginationOrchestration', () => {
 
       const result = await handleOffsetPagination(
         client,
-        'alliances',
-        'GET',
-        false,
-        parsed,
-        { id: 1 } as unknown,
-        undefined,
-        `${BASE_URL}/alliances`,
-        true,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
+        { parsed, data: { id: 1 } as unknown, url: `${BASE_URL}/alliances` },
         pageFetch,
-        resolveCache,
+        { useETag: true, resolveCache },
       );
 
       expect(result.status).toBe(200);
@@ -114,16 +102,10 @@ describe('requestPipeline/paginationOrchestration', () => {
       await expect(
         handleOffsetPagination(
           client,
-          'alliances',
-          'GET',
-          false,
-          parsed,
-          [{ id: 1 }],
-          undefined,
-          `${BASE_URL}/alliances`,
-          true,
+          { endpoint: 'alliances', method: 'GET', requiresAuth: false },
+          { parsed, data: [{ id: 1 }], url: `${BASE_URL}/alliances` },
           pageFetch,
-          resolveCache,
+          { useETag: true, resolveCache },
         ),
       ).rejects.toThrow(esiErr);
     });
@@ -139,16 +121,10 @@ describe('requestPipeline/paginationOrchestration', () => {
       await expect(
         handleOffsetPagination(
           client,
-          'alliances',
-          'GET',
-          false,
-          parsed,
-          [{ id: 1 }],
-          undefined,
-          `${BASE_URL}/alliances`,
-          true,
+          { endpoint: 'alliances', method: 'GET', requiresAuth: false },
+          { parsed, data: [{ id: 1 }], url: `${BASE_URL}/alliances` },
           pageFetch,
-          resolveCache,
+          { useETag: true, resolveCache },
         ),
       ).rejects.toThrow(CircuitOpenError);
     });
@@ -163,16 +139,10 @@ describe('requestPipeline/paginationOrchestration', () => {
       await expect(
         handleOffsetPagination(
           client,
-          'alliances',
-          'GET',
-          false,
-          parsed,
-          [{ id: 1 }],
-          undefined,
-          `${BASE_URL}/alliances`,
-          true,
+          { endpoint: 'alliances', method: 'GET', requiresAuth: false },
+          { parsed, data: [{ id: 1 }], url: `${BASE_URL}/alliances` },
           pageFetch,
-          resolveCache,
+          { useETag: true, resolveCache },
         ),
       ).rejects.toThrow('Pagination incomplete');
     });
@@ -189,16 +159,10 @@ describe('requestPipeline/paginationOrchestration', () => {
       await expect(
         handleOffsetPagination(
           client,
-          'alliances',
-          'GET',
-          false,
-          parsed,
-          [{ id: 1 }],
-          undefined,
-          `${BASE_URL}/alliances`,
-          true,
+          { endpoint: 'alliances', method: 'GET', requiresAuth: false },
+          { parsed, data: [{ id: 1 }], url: `${BASE_URL}/alliances` },
           pageFetch,
-          resolveCache,
+          { useETag: true, resolveCache },
         ),
       ).rejects.toThrow('Pagination incomplete');
     });

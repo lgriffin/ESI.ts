@@ -725,7 +725,7 @@ const dropsLastPage = mutantPipeline(() => {
       static override fetchRemainingPages(
         ...args: Parameters<typeof actual.PaginationHandler.fetchRemainingPages>
       ) {
-        args[5] = args[5] - 1;
+        args[3] = args[3] - 1;
         return actual.PaginationHandler.fetchRemainingPages(...args);
       }
     }
@@ -745,7 +745,7 @@ const truncatesOnPageFailure = mutantPipeline(() => {
         try {
           return await actual.PaginationHandler.fetchRemainingPages(...args);
         } catch {
-          return args[4];
+          return args[2];
         }
       }
     }
@@ -773,27 +773,25 @@ const fetchAllInArrivalOrder = mutantPipeline(() => {
         body?: unknown,
         templatePath?: string,
       ) => {
-        const first = await handleSinglePageRequest(
-          client,
+        const first = await handleSinglePageRequest(client, {
           endpoint,
           method,
           body,
           requiresAuth,
           templatePath,
-        );
+        });
         const total = parseInt(first.headers['x-pages'] || '1', 10);
         const result = [...toArray(first.body)];
         await Promise.all(
           Array.from({ length: total - 1 }, (_, i) => i + 2).map(
             async (page) => {
-              const r = await handleSinglePageRequest(
-                client,
-                `${endpoint}&page=${page}`,
+              const r = await handleSinglePageRequest(client, {
+                endpoint: `${endpoint}&page=${page}`,
                 method,
                 body,
                 requiresAuth,
                 templatePath,
-              );
+              });
               result.push(...toArray(r.body));
             },
           ),

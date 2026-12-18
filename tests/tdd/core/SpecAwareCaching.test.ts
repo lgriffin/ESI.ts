@@ -43,28 +43,24 @@ describe('Spec-Aware Caching', () => {
       });
 
       // First request — populates cache
-      const first = await handleRequest(
-        client,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'alliances/',
-      );
+      const first = await handleRequest(client, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'alliances/',
+      });
       expect(first.body).toEqual(mockData);
       expect(fetchMock).toHaveBeenCalledTimes(1);
 
       // Second request within spec TTL (alliances/ has 3600s TTL)
-      const second = await handleRequest(
-        client,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'alliances/',
-      );
+      const second = await handleRequest(client, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'alliances/',
+      });
       expect(second.body).toEqual(mockData);
       expect(second.fromCache).toBe(true);
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -79,8 +75,8 @@ describe('Spec-Aware Caching', () => {
         },
       });
 
-      await handleRequest(client, 'v1/alliances/', 'GET');
-      await handleRequest(client, 'v1/alliances/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/alliances/', method: 'GET' });
+      await handleRequest(client, { endpoint: 'v1/alliances/', method: 'GET' });
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
@@ -91,24 +87,22 @@ describe('Spec-Aware Caching', () => {
         status: 200,
       });
 
-      await handleRequest(
-        client,
-        'v1/universe/names/',
-        'POST',
-        [1, 2, 3],
-        false,
-        true,
-        'universe/names/',
-      );
-      await handleRequest(
-        client,
-        'v1/universe/names/',
-        'POST',
-        [1, 2, 3],
-        false,
-        true,
-        'universe/names/',
-      );
+      await handleRequest(client, {
+        endpoint: 'v1/universe/names/',
+        method: 'POST',
+        body: [1, 2, 3],
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'universe/names/',
+      });
+      await handleRequest(client, {
+        endpoint: 'v1/universe/names/',
+        method: 'POST',
+        body: [1, 2, 3],
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'universe/names/',
+      });
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
@@ -123,24 +117,20 @@ describe('Spec-Aware Caching', () => {
       });
 
       // Use a fake path that won't be in the TTL map
-      await handleRequest(
-        client,
-        'v1/fake/endpoint/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'fake/endpoint/',
-      );
-      await handleRequest(
-        client,
-        'v1/fake/endpoint/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'fake/endpoint/',
-      );
+      await handleRequest(client, {
+        endpoint: 'v1/fake/endpoint/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'fake/endpoint/',
+      });
+      await handleRequest(client, {
+        endpoint: 'v1/fake/endpoint/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'fake/endpoint/',
+      });
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
@@ -158,24 +148,20 @@ describe('Spec-Aware Caching', () => {
 
       // characters/{character_id} has a spec TTL of 604800s
       // Template uses camelCase: characters/{characterId}
-      await handleRequest(
-        client,
-        'v1/characters/123/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'characters/{characterId}/',
-      );
-      const second = await handleRequest(
-        client,
-        'v1/characters/123/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'characters/{characterId}/',
-      );
+      await handleRequest(client, {
+        endpoint: 'v1/characters/123/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'characters/{characterId}/',
+      });
+      const second = await handleRequest(client, {
+        endpoint: 'v1/characters/123/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'characters/{characterId}/',
+      });
 
       expect(second.fromCache).toBe(true);
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -192,15 +178,13 @@ describe('Spec-Aware Caching', () => {
         },
       });
 
-      const result = await handleRequest(
-        client,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'alliances/',
-      );
+      const result = await handleRequest(client, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'alliances/',
+      });
 
       expect(result.body).toEqual(mockData);
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -215,24 +199,20 @@ describe('Spec-Aware Caching', () => {
         headers: { 'Content-Type': 'application/json' },
       });
 
-      await handleRequest(
-        clientNoCache,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        false,
-        'alliances/',
-      );
-      await handleRequest(
-        clientNoCache,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        false,
-        'alliances/',
-      );
+      await handleRequest(clientNoCache, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: false,
+        templatePath: 'alliances/',
+      });
+      await handleRequest(clientNoCache, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: false,
+        templatePath: 'alliances/',
+      });
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
@@ -273,15 +253,13 @@ describe('Spec-Aware Caching', () => {
         },
       });
 
-      await handleRequest(
-        client,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'alliances/',
-      );
+      await handleRequest(client, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'alliances/',
+      });
       expect(fetchMock).toHaveBeenCalledTimes(1);
 
       // Move past the default TTL (100ms) but stay within spec TTL (3600s)
@@ -290,15 +268,13 @@ describe('Spec-Aware Caching', () => {
       // Second request — spec-aware cache hit should still work because the
       // entry TTL was set to spec TTL (3600s), not defaultTtl (100ms).
       // Before the fix, the entry would have been evicted at 100ms, losing the ETag.
-      const second = await handleRequest(
-        client,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'alliances/',
-      );
+      const second = await handleRequest(client, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'alliances/',
+      });
       expect(second.fromCache).toBe(true);
       expect(second.cacheHitType).toBe('spec-ttl');
       // No additional fetch should have been made
@@ -306,15 +282,13 @@ describe('Spec-Aware Caching', () => {
 
       // Still a spec-TTL hit one millisecond before the spec TTL (3600s)...
       jest.setSystemTime(START + 3_600_000 - 1);
-      const third = await handleRequest(
-        client,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'alliances/',
-      );
+      const third = await handleRequest(client, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'alliances/',
+      });
       expect(third.cacheHitType).toBe('spec-ttl');
       expect(fetchMock).toHaveBeenCalledTimes(1);
 
@@ -327,15 +301,13 @@ describe('Spec-Aware Caching', () => {
           'Content-Type': 'application/json',
         },
       });
-      await handleRequest(
-        client,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'alliances/',
-      );
+      await handleRequest(client, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'alliances/',
+      });
       expect(fetchMock).toHaveBeenCalledTimes(2);
       const revalidation = fetchMock.mock.calls[1]![1]!.headers as Record<
         string,
@@ -356,29 +328,25 @@ describe('Spec-Aware Caching', () => {
         },
       });
 
-      await handleRequest(
-        client,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'alliances/',
-      );
+      await handleRequest(client, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'alliances/',
+      });
 
       // Move beyond the Cache-Control max-age (1s) but within spec TTL (3600s)
       jest.setSystemTime(START + 1001);
 
       // Spec-aware cache hit should still work — entry TTL = spec TTL
-      const second = await handleRequest(
-        client,
-        'v1/alliances/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'alliances/',
-      );
+      const second = await handleRequest(client, {
+        endpoint: 'v1/alliances/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'alliances/',
+      });
       expect(second.fromCache).toBe(true);
       expect(second.cacheHitType).toBe('spec-ttl');
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -403,15 +371,13 @@ describe('Spec-Aware Caching', () => {
         },
       });
 
-      await handleRequest(
-        client,
-        'v1/fake/unknown/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'fake/unknown/',
-      );
+      await handleRequest(client, {
+        endpoint: 'v1/fake/unknown/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'fake/unknown/',
+      });
 
       // Move beyond the defaultTtl (100ms) but within Cache-Control (2s)
       jest.setSystemTime(START + 101);
@@ -427,15 +393,13 @@ describe('Spec-Aware Caching', () => {
         },
       });
 
-      await handleRequest(
-        client,
-        'v1/fake/unknown/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'fake/unknown/',
-      );
+      await handleRequest(client, {
+        endpoint: 'v1/fake/unknown/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'fake/unknown/',
+      });
       expect(fetchMock).toHaveBeenCalledTimes(2);
 
       // Verify If-None-Match was sent (ETag was preserved, not evicted)
@@ -464,15 +428,13 @@ describe('Spec-Aware Caching', () => {
         },
       });
 
-      await handleRequest(
-        client,
-        'v1/fake/noheaders/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'fake/noheaders/',
-      );
+      await handleRequest(client, {
+        endpoint: 'v1/fake/noheaders/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'fake/noheaders/',
+      });
 
       // One millisecond beyond the defaultTtl (100ms)
       jest.setSystemTime(START + 101);
@@ -486,15 +448,13 @@ describe('Spec-Aware Caching', () => {
         },
       });
 
-      const second = await handleRequest(
-        client,
-        'v1/fake/noheaders/',
-        'GET',
-        undefined,
-        false,
-        true,
-        'fake/noheaders/',
-      );
+      const second = await handleRequest(client, {
+        endpoint: 'v1/fake/noheaders/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        templatePath: 'fake/noheaders/',
+      });
       // Should NOT be from cache — entry expired at defaultTtl
       expect(second.fromCache).toBeUndefined();
       expect(fetchMock).toHaveBeenCalledTimes(2);

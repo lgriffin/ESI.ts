@@ -45,8 +45,7 @@ describe('requestPipeline/statusHandling', () => {
         201,
         `${BASE_URL}/v1/test/`,
         parsed,
-        false,
-        resolveCache,
+        { useETag: false, resolveCache },
       );
 
       expect(result).not.toBeNull();
@@ -61,8 +60,7 @@ describe('requestPipeline/statusHandling', () => {
         204,
         `${BASE_URL}/v1/test/`,
         parsed,
-        false,
-        resolveCache,
+        { useETag: false, resolveCache },
       );
 
       expect(result).not.toBeNull();
@@ -82,14 +80,10 @@ describe('requestPipeline/statusHandling', () => {
       const parsed = {
         raw: { 'x-new': 'header' },
       } as unknown as ParsedHeaders;
-      const result = handleEarlyStatus(
-        client,
-        304,
-        url,
-        parsed,
-        true,
+      const result = handleEarlyStatus(client, 304, url, parsed, {
+        useETag: true,
         resolveCache,
-      );
+      });
 
       expect(result).not.toBeNull();
       expect(result!.fromCache).toBe(true);
@@ -116,8 +110,7 @@ describe('requestPipeline/statusHandling', () => {
         304,
         url,
         { raw: { 'x-new': 'b' } } as unknown as ParsedHeaders,
-        true,
-        resolveCache,
+        { useETag: true, resolveCache },
       );
 
       const entry = cache.get(url)!;
@@ -138,14 +131,10 @@ describe('requestPipeline/statusHandling', () => {
       } as unknown as ParsedHeaders;
 
       expect(() =>
-        handleEarlyStatus(
-          client,
-          304,
-          `${BASE_URL}/v1/test/`,
-          parsed,
-          true,
+        handleEarlyStatus(client, 304, `${BASE_URL}/v1/test/`, parsed, {
+          useETag: true,
           resolveCache,
-        ),
+        }),
       ).toThrow(EsiError);
     });
 
@@ -156,8 +145,7 @@ describe('requestPipeline/statusHandling', () => {
         200,
         `${BASE_URL}/v1/test/`,
         parsed,
-        false,
-        resolveCache,
+        { useETag: false, resolveCache },
       );
 
       expect(result).toBeNull();
@@ -170,8 +158,7 @@ describe('requestPipeline/statusHandling', () => {
         500,
         `${BASE_URL}/v1/test/`,
         parsed,
-        false,
-        resolveCache,
+        { useETag: false, resolveCache },
       );
 
       expect(result).toBeNull();
@@ -191,25 +178,17 @@ describe('requestPipeline/statusHandling', () => {
       const parsed = { raw: {}, requestId: 'r1' } as unknown as ParsedHeaders;
 
       expect(() =>
-        handleErrorResponse(
-          client,
-          response,
-          `${BASE_URL}/v1/test/`,
-          parsed,
-          false,
+        handleErrorResponse(client, response, `${BASE_URL}/v1/test/`, parsed, {
+          useETag: false,
           resolveCache,
-        ),
+        }),
       ).toThrow(EsiError);
 
       try {
-        handleErrorResponse(
-          client,
-          response,
-          `${BASE_URL}/v1/test/`,
-          parsed,
-          false,
+        handleErrorResponse(client, response, `${BASE_URL}/v1/test/`, parsed, {
+          useETag: false,
           resolveCache,
-        );
+        });
       } catch (e) {
         expect((e as EsiError).statusCode).toBe(420);
       }
@@ -220,25 +199,17 @@ describe('requestPipeline/statusHandling', () => {
       const parsed = { raw: {}, requestId: 'r1' } as unknown as ParsedHeaders;
 
       expect(() =>
-        handleErrorResponse(
-          client,
-          response,
-          `${BASE_URL}/v1/test/`,
-          parsed,
-          false,
+        handleErrorResponse(client, response, `${BASE_URL}/v1/test/`, parsed, {
+          useETag: false,
           resolveCache,
-        ),
+        }),
       ).toThrow(EsiError);
 
       try {
-        handleErrorResponse(
-          client,
-          response,
-          `${BASE_URL}/v1/test/`,
-          parsed,
-          false,
+        handleErrorResponse(client, response, `${BASE_URL}/v1/test/`, parsed, {
+          useETag: false,
           resolveCache,
-        );
+        });
       } catch (e) {
         expect((e as EsiError).statusCode).toBe(429);
       }
@@ -257,14 +228,10 @@ describe('requestPipeline/statusHandling', () => {
       const response = new Response(null, { status: 500 });
       const parsed = { raw: {} } as unknown as ParsedHeaders;
 
-      const result = handleErrorResponse(
-        client,
-        response,
-        url,
-        parsed,
-        true,
+      const result = handleErrorResponse(client, response, url, parsed, {
+        useETag: true,
         resolveCache,
-      );
+      });
       expect(result.fromCache).toBe(true);
       expect(result.stale).toBe(true);
       expect(result.body).toEqual({ players: 50 });
@@ -286,7 +253,10 @@ describe('requestPipeline/statusHandling', () => {
       const parsed = { raw: {} } as unknown as ParsedHeaders;
 
       expect(() =>
-        handleErrorResponse(client, response, url, parsed, false, resolveCache),
+        handleErrorResponse(client, response, url, parsed, {
+          useETag: false,
+          resolveCache,
+        }),
       ).toThrow(EsiError);
 
       cache.shutdown();
@@ -297,14 +267,10 @@ describe('requestPipeline/statusHandling', () => {
       const parsed = { raw: {}, requestId: 'r1' } as unknown as ParsedHeaders;
 
       expect(() =>
-        handleErrorResponse(
-          client,
-          response,
-          `${BASE_URL}/v1/test/`,
-          parsed,
-          false,
+        handleErrorResponse(client, response, `${BASE_URL}/v1/test/`, parsed, {
+          useETag: false,
           resolveCache,
-        ),
+        }),
       ).toThrow(EsiError);
     });
 
@@ -318,8 +284,7 @@ describe('requestPipeline/statusHandling', () => {
           response,
           `${BASE_URL}/v1/characters/123/wallet/`,
           parsed,
-          false,
-          resolveCache,
+          { useETag: false, resolveCache },
         );
         throw new Error('expected handleErrorResponse to throw');
       } catch (e) {
@@ -341,8 +306,7 @@ describe('requestPipeline/statusHandling', () => {
           response,
           `${BASE_URL}/v1/characters/123/wallet/`,
           parsed,
-          false,
-          resolveCache,
+          { useETag: false, resolveCache },
         );
         throw new Error('expected handleErrorResponse to throw');
       } catch (e) {
@@ -409,9 +373,7 @@ describe('requestPipeline/statusHandling', () => {
             response,
             `${BASE_URL}/v1/characters/1/clones/`,
             parsed,
-            false,
-            resolveCache,
-            true,
+            { useETag: false, resolveCache, requiresAuth: true },
             'token is expired',
           );
         } catch (e) {

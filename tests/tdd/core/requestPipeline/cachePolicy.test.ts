@@ -240,8 +240,7 @@ describe('requestPipeline/cachePolicy', () => {
         'v1/status/',
         parsed,
         { players: 100 },
-        true,
-        resolveCache,
+        { useETag: true, resolveCache },
       );
 
       const entry = cache.get(url);
@@ -263,8 +262,7 @@ describe('requestPipeline/cachePolicy', () => {
         'v1/status/',
         parsed,
         { players: 100 },
-        true,
-        resolveCache,
+        { useETag: true, resolveCache },
       );
 
       const entry = cache.get(url);
@@ -285,8 +283,7 @@ describe('requestPipeline/cachePolicy', () => {
         'v1/status/',
         parsed,
         { players: 100 },
-        false,
-        resolveCache,
+        { useETag: false, resolveCache },
       );
 
       const entry = cache.get(url);
@@ -304,9 +301,7 @@ describe('requestPipeline/cachePolicy', () => {
           'status',
           { raw, etag: '"etag-123"' } as unknown as ParsedHeaders,
           { players: 100 },
-          true,
-          resolveCache,
-          templatePath,
+          { useETag: true, resolveCache, templatePath },
         );
 
       it('keeps a spec-TTL entry for one hour past the spec TTL', () => {
@@ -431,8 +426,7 @@ describe('requestPipeline/cachePolicy', () => {
         'v1/characters/123/contacts/',
         parsed,
         { success: true },
-        true,
-        resolveCache,
+        { useETag: true, resolveCache },
       );
 
       // Non-GET should invalidate, not store
@@ -469,10 +463,7 @@ describe('requestPipeline/cachePolicy', () => {
         'v1/characters/12345/assets/',
         parsed,
         { assets: ['user-a-ship'] },
-        true,
-        resolveCache,
-        undefined,
-        true,
+        { useETag: true, resolveCache, requiresAuth: true },
       );
 
       const keyA = buildCacheKey(url, clientA, true);
@@ -560,10 +551,7 @@ describe('requestPipeline/cachePolicy', () => {
         'v1/status/',
         parsed,
         { players: 500 },
-        true,
-        resolveCache,
-        undefined,
-        false,
+        { useETag: true, resolveCache, requiresAuth: false },
       );
 
       const staleParsed = { raw: {} } as unknown as ParsedHeaders;

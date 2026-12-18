@@ -60,16 +60,13 @@ describe('MarketClient streaming', () => {
         // consume
       }
 
-      expect(mockHandleRequest).toHaveBeenCalledWith(
-        apiClient,
-        'markets/10000002/orders/?order_type=all',
-        'GET',
-        undefined,
-        false,
-        'markets/{regionId}/orders/',
-        undefined,
-        false,
-      );
+      expect(mockHandleRequest).toHaveBeenCalledWith(apiClient, {
+        endpoint: 'markets/10000002/orders/?order_type=all',
+        method: 'GET',
+        requiresAuth: false,
+        templatePath: 'markets/{regionId}/orders/',
+        emptyWhenNoContent: false,
+      });
     });
 
     it('should stream multiple pages of market orders', async () => {
@@ -158,16 +155,13 @@ describe('MarketClient streaming', () => {
         pages.push(page);
       }
 
-      expect(mockHandleRequest).toHaveBeenCalledWith(
-        apiClient,
-        'markets/10000002/types/',
-        'GET',
-        undefined,
-        false,
-        'markets/{regionId}/types/',
-        undefined,
-        false,
-      );
+      expect(mockHandleRequest).toHaveBeenCalledWith(apiClient, {
+        endpoint: 'markets/10000002/types/',
+        method: 'GET',
+        requiresAuth: false,
+        templatePath: 'markets/{regionId}/types/',
+        emptyWhenNoContent: false,
+      });
       expect(pages[0].data).toEqual([34, 35, 36]);
     });
   });
@@ -186,16 +180,13 @@ describe('MarketClient streaming', () => {
         // consume
       }
 
-      expect(mockHandleRequest).toHaveBeenCalledWith(
-        apiClient,
-        'markets/structures/1234567890/',
-        'GET',
-        undefined,
-        true,
-        'markets/structures/{structureId}/',
-        undefined,
-        false,
-      );
+      expect(mockHandleRequest).toHaveBeenCalledWith(apiClient, {
+        endpoint: 'markets/structures/1234567890/',
+        method: 'GET',
+        requiresAuth: true,
+        templatePath: 'markets/structures/{structureId}/',
+        emptyWhenNoContent: false,
+      });
     });
   });
 });

@@ -20,19 +20,28 @@ export const parseCacheControlTtl = (
 /** Printable ASCII and tab: a header value fetch accepts on every runtime. */
 const HEADER_VALUE = /^[\t\x20-\x7e]+$/;
 
+/** The parts of a request its headers depend on. */
+export interface HeaderRequest {
+  url: string;
+  method: string;
+  requiresAuth: boolean;
+  useETag: boolean;
+  /** Any body adds `Content-Type: application/json`. */
+  body?: unknown;
+  /** Accept header; `application/json` when absent. */
+  accept?: string | undefined;
+}
+
 /**
  * Build the request headers for an ESI API call.
  */
 export function buildRequestHeaders(
   client: ApiClient,
-  url: string,
-  method: string,
-  requiresAuth: boolean,
-  useETag: boolean,
-  body: unknown,
+  request: HeaderRequest,
   resolveCache: (client: ApiClient) => ICache | null,
-  accept: string = 'application/json',
 ): HeadersInit {
+  const { url, method, requiresAuth, useETag, body } = request;
+  const accept = request.accept ?? 'application/json';
   // A configured userAgent names the application first; the library's own
   // identifier follows, as CCP asks. It was validated when configured.
   const userAgent = client.getUserAgent();

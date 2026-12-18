@@ -102,7 +102,7 @@ describe('Dependency Injection', () => {
         headers: { etag: '"abc123"' },
       });
 
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
 
       expect(mockCache.setCalls).toHaveLength(1);
       expect(mockCache.setCalls[0].etag).toBe('"abc123"');
@@ -124,7 +124,7 @@ describe('Dependency Injection', () => {
         headers: { etag: '"new-etag"' },
       });
 
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
 
       const requestHeaders = fetchMock.mock.calls[0]?.[1]?.headers as Record<
         string,
@@ -147,7 +147,10 @@ describe('Dependency Injection', () => {
 
       fetchMock.mockResponseOnce(new Response(null, { status: 304 }));
 
-      const result = await handleRequest(client, 'v1/status/', 'GET');
+      const result = await handleRequest(client, {
+        endpoint: 'v1/status/',
+        method: 'GET',
+      });
 
       expect(result.fromCache).toBe(true);
       expect((result.body as Record<string, boolean>).cached).toBe(true);
@@ -187,7 +190,7 @@ describe('Dependency Injection', () => {
       client.setRateLimiter(mockLimiter);
 
       fetchMock.mockResponseOnce(JSON.stringify({}));
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
 
       expect(checkCalled).toBe(true);
       expect(updateCalled).toBe(true);
@@ -204,7 +207,7 @@ describe('Dependency Injection', () => {
       fetchMock.mockResponseOnce('', { status: 500 });
 
       try {
-        await handleRequest(client, 'v1/status/', 'GET');
+        await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
       } catch {
         // expected
       }
@@ -222,9 +225,9 @@ describe('Dependency Injection', () => {
 
       cb.recordFailure('v1/status/', 500);
 
-      await expect(handleRequest(client, 'v1/status/', 'GET')).rejects.toThrow(
-        'Circuit breaker open',
-      );
+      await expect(
+        handleRequest(client, { endpoint: 'v1/status/', method: 'GET' }),
+      ).rejects.toThrow('Circuit breaker open');
 
       expect(fetchMock.mock.calls).toHaveLength(0);
     });
@@ -240,7 +243,10 @@ describe('Dependency Injection', () => {
         headers: { 'x-pages': '1' },
       });
 
-      await handleRequest(client, 'v1/universe/stations/60003760/', 'GET');
+      await handleRequest(client, {
+        endpoint: 'v1/universe/stations/60003760/',
+        method: 'GET',
+      });
 
       const requestHeaders = fetchMock.mock.calls[0]?.[1]?.headers as Record<
         string,
@@ -257,7 +263,10 @@ describe('Dependency Injection', () => {
         headers: { 'x-pages': '1' },
       });
 
-      await handleRequest(client, 'v1/universe/stations/60003760/', 'GET');
+      await handleRequest(client, {
+        endpoint: 'v1/universe/stations/60003760/',
+        method: 'GET',
+      });
 
       const requestHeaders = fetchMock.mock.calls[0]?.[1]?.headers as Record<
         string,
@@ -300,8 +309,8 @@ describe('Dependency Injection', () => {
         headers: { etag: '"e2"' },
       });
 
-      await handleRequest(client1, 'v1/status/', 'GET');
-      await handleRequest(client2, 'v1/status/', 'GET');
+      await handleRequest(client1, { endpoint: 'v1/status/', method: 'GET' });
+      await handleRequest(client2, { endpoint: 'v1/status/', method: 'GET' });
 
       expect(cache1.setCalls[0].etag).toBe('"e1"');
       expect(cache2.setCalls[0].etag).toBe('"e2"');

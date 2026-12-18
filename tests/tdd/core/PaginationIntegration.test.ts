@@ -27,14 +27,12 @@ describe('Pagination Integration (handleRequest)', () => {
       headers: { 'x-pages': '1' },
     });
 
-    const result = await handleRequest(
-      client,
-      'alliances',
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'alliances',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(result.body).toEqual([1, 2, 3]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -50,14 +48,12 @@ describe('Pagination Integration (handleRequest)', () => {
     // Page 3 from PaginationHandler
     fetchMock.mockResponseOnce(JSON.stringify([5, 6]));
 
-    const result = await handleRequest(
-      client,
-      'alliances',
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'alliances',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(result.body).toEqual([1, 2, 3, 4, 5, 6]);
     // 3 total fetches: page 1 (handleRequest) + pages 2,3 (PaginationHandler)
@@ -85,14 +81,12 @@ describe('Pagination Integration (handleRequest)', () => {
     fetchMock.mockResponseOnce(JSON.stringify([{ order_id: 2 }]));
 
     const endpoint = 'markets/10000002/orders?order_type=all';
-    const result = await handleRequest(
-      client,
+    const result = await handleRequest(client, {
       endpoint,
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(result.body).toEqual([{ order_id: 1 }, { order_id: 2 }]);
     expect(fetchMock.mock.calls[1][0]).toBe(
@@ -113,7 +107,12 @@ describe('Pagination Integration (handleRequest)', () => {
     // that callers/RetryStrategy can still classify the failure correctly.
     let caught: unknown;
     try {
-      await handleRequest(client, 'alliances', 'GET', undefined, false, false);
+      await handleRequest(client, {
+        endpoint: 'alliances',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: false,
+      });
     } catch (error) {
       caught = error;
     }
@@ -124,14 +123,12 @@ describe('Pagination Integration (handleRequest)', () => {
   it('should handle x-pages header absent (defaults to 1 page)', async () => {
     fetchMock.mockResponseOnce(JSON.stringify({ server_version: '1.0' }));
 
-    const result = await handleRequest(
-      client,
-      'status',
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'status',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(result.body).toEqual({ server_version: '1.0' });
     expect(fetchMock).toHaveBeenCalledTimes(1);

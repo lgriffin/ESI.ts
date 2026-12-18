@@ -238,16 +238,13 @@ describe('streamEndpoint', () => {
       // consume
     }
 
-    expect(mockHandleRequest).toHaveBeenCalledWith(
-      apiClient,
-      'test/42/items/',
-      'GET',
-      undefined,
-      false,
-      'test/{regionId}/items/',
-      undefined,
-      false,
-    );
+    expect(mockHandleRequest).toHaveBeenCalledWith(apiClient, {
+      endpoint: 'test/42/items/',
+      method: 'GET',
+      requiresAuth: false,
+      templatePath: 'test/{regionId}/items/',
+      emptyWhenNoContent: false,
+    });
   });
 
   it('should build correct URL with query params', async () => {
@@ -261,16 +258,13 @@ describe('streamEndpoint', () => {
       // consume
     }
 
-    expect(mockHandleRequest).toHaveBeenCalledWith(
-      apiClient,
-      'test/100/items/?category=weapons',
-      'GET',
-      undefined,
-      false,
-      'test/{regionId}/items/',
-      undefined,
-      false,
-    );
+    expect(mockHandleRequest).toHaveBeenCalledWith(apiClient, {
+      endpoint: 'test/100/items/?category=weapons',
+      method: 'GET',
+      requiresAuth: false,
+      templatePath: 'test/{regionId}/items/',
+      emptyWhenNoContent: false,
+    });
   });
 
   it('should append datasource to URL', async () => {
@@ -285,16 +279,13 @@ describe('streamEndpoint', () => {
       // consume
     }
 
-    expect(mockHandleRequest).toHaveBeenCalledWith(
-      apiClient,
-      'test/100/items/?datasource=singularity',
-      'GET',
-      undefined,
-      false,
-      'test/{regionId}/items/',
-      undefined,
-      false,
-    );
+    expect(mockHandleRequest).toHaveBeenCalledWith(apiClient, {
+      endpoint: 'test/100/items/?datasource=singularity',
+      method: 'GET',
+      requiresAuth: false,
+      templatePath: 'test/{regionId}/items/',
+      emptyWhenNoContent: false,
+    });
   });
 
   it('should pass requiresAuth through for auth endpoints', async () => {
@@ -308,16 +299,13 @@ describe('streamEndpoint', () => {
       // consume
     }
 
-    expect(mockHandleRequest).toHaveBeenCalledWith(
-      apiClient,
-      'secure/999/items/',
-      'GET',
-      undefined,
-      true,
-      'secure/{characterId}/items/',
-      undefined,
-      false,
-    );
+    expect(mockHandleRequest).toHaveBeenCalledWith(apiClient, {
+      endpoint: 'secure/999/items/',
+      method: 'GET',
+      requiresAuth: true,
+      templatePath: 'secure/{characterId}/items/',
+      emptyWhenNoContent: false,
+    });
   });
 
   it('should propagate errors to consumer', async () => {
@@ -359,16 +347,13 @@ describe('streamEndpoint', () => {
       // consume
     }
 
-    expect(mockHandleRequest).toHaveBeenCalledWith(
-      apiClient,
-      'test/100/items/?category=ships&datasource=tranquility',
-      'GET',
-      undefined,
-      false,
-      'test/{regionId}/items/',
-      undefined,
-      false,
-    );
+    expect(mockHandleRequest).toHaveBeenCalledWith(apiClient, {
+      endpoint: 'test/100/items/?category=ships&datasource=tranquility',
+      method: 'GET',
+      requiresAuth: false,
+      templatePath: 'test/{regionId}/items/',
+      emptyWhenNoContent: false,
+    });
   });
 });
 
@@ -423,16 +408,13 @@ describe('fetchAllEndpoint', () => {
 
     await testClient.fetchAllSecureItems(999);
 
-    expect(mockHandleRequest).toHaveBeenCalledWith(
-      apiClient,
-      'secure/999/items/',
-      'GET',
-      undefined,
-      true,
-      'secure/{characterId}/items/',
-      undefined,
-      false,
-    );
+    expect(mockHandleRequest).toHaveBeenCalledWith(apiClient, {
+      endpoint: 'secure/999/items/',
+      method: 'GET',
+      requiresAuth: true,
+      templatePath: 'secure/{characterId}/items/',
+      emptyWhenNoContent: false,
+    });
   });
 
   it('should propagate errors', async () => {
