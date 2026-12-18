@@ -630,7 +630,7 @@ export class EsiApiFactory {
  * See guides/CLIENT-ARCHITECTURE.md.
  */
 export class EsiClientBuilder {
-  private clients: ApiClientType[] = [];
+  private readonly clients: ApiClientType[] = [];
   private config: EsiClientConfig = {};
 
   addClient(clientType: ApiClientType): this {

@@ -89,7 +89,7 @@ export class CacheStoreCache implements ICache {
   /** Deletes the keys this adapter wrote under `pathSegment`. */
   private dropLocal(pathSegment: string): number {
     let count = 0;
-    for (const key of [...this.keys.keys()]) {
+    for (const key of this.keys.keys()) {
       if (!key.includes(pathSegment)) continue;
       this.keys.delete(key);
       if (this.store.delete(key)) count += 1;

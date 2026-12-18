@@ -11,7 +11,7 @@ import type { ILogger, LogContext, LoggerLevel } from './ILogger';
  * `?` that does not start a pair of its own (`valueEnd`).
  */
 const PAIR =
-  /(^|[?&\s"'`(\[{,;])([^=&#?\s"'`()[\]{},;<>]+)=([^&#?\s,;"'`<>()[\]{}]*)/g;
+  /(^|[?&\s"'`([{,;])([^=&#?\s"'`()[\]{},;<>]+)=([^&#?\s,;"'`<>()[\]{}]*)/g;
 
 /** A run of the characters a pair's name may hold (`PAIR`'s name set). */
 const NAME_RUN = /[^=&#?\s,;"'`<>()[\]{}]*/y;

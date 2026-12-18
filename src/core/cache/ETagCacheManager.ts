@@ -14,7 +14,7 @@ export interface ETagCacheConfig {
 }
 
 export class ETagCacheManager implements ICache {
-  private cache: Map<string, CacheEntry> = new Map();
+  private readonly cache: Map<string, CacheEntry> = new Map();
   private config: { [K in keyof ETagCacheConfig]-?: number };
   private cleanupTimer?: NodeJS.Timeout | undefined;
   private hits: number = 0;

@@ -109,8 +109,8 @@ export interface MemorySdeData {
 }
 
 export class MemorySdeProvider implements IStaticDataProvider {
-  private data: Map<string, Map<number | string, unknown>> = new Map();
-  private versionInfo: SdeVersionInfo;
+  private readonly data: Map<string, Map<number | string, unknown>> = new Map();
+  private readonly versionInfo: SdeVersionInfo;
 
   constructor(data: MemorySdeData = {}) {
     const register = <T>(

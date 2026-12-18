@@ -6,7 +6,7 @@
 
 import { $loose } from 'zod/v4/core';
 import { $ZodTypeInternals } from 'zod/v4/core';
-import { KeyObject } from 'crypto';
+import { KeyObject } from 'node:crypto';
 import { z } from 'zod';
 import { ZodArray } from 'zod';
 import { ZodBoolean } from 'zod';
@@ -365,21 +365,21 @@ export class ApiClientBuilder {
     // (undocumented)
     build(): ApiClient;
     // (undocumented)
-    setAccessToken(accessToken?: string): ApiClientBuilder;
+    setAccessToken(accessToken?: string): this;
     // (undocumented)
-    setCache(cache: ICache): ApiClientBuilder;
+    setCache(cache: ICache): this;
     // (undocumented)
-    setCircuitBreaker(cb: CircuitBreaker): ApiClientBuilder;
+    setCircuitBreaker(cb: CircuitBreaker): this;
     // (undocumented)
-    setClientId(clientId: string): ApiClientBuilder;
+    setClientId(clientId: string): this;
     // (undocumented)
-    setFetch(fn: FetchLike): ApiClientBuilder;
+    setFetch(fn: FetchLike): this;
     // (undocumented)
-    setLink(link: string): ApiClientBuilder;
+    setLink(link: string): this;
     // (undocumented)
-    setRateLimiter(limiter: IRateLimiter): ApiClientBuilder;
+    setRateLimiter(limiter: IRateLimiter): this;
     // (undocumented)
-    setTimeout(timeout: number): ApiClientBuilder;
+    setTimeout(timeout: number): this;
 }
 
 // @public

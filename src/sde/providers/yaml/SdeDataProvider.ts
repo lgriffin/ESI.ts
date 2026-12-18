@@ -90,15 +90,15 @@ function toVersionInfo(
 }
 
 export class SdeDataProvider implements IStaticDataProvider {
-  private entities = new Map<
+  private readonly entities = new Map<
     string,
     Map<number | string, Record<string, unknown>>
   >();
-  private fkIndexes = new Map<
+  private readonly fkIndexes = new Map<
     string,
     Map<unknown, Record<string, unknown>[]>
   >();
-  private versionInfo: SdeVersionInfo;
+  private readonly versionInfo: SdeVersionInfo;
 
   private constructor(version: SdeVersionInfo) {
     this.versionInfo = version;

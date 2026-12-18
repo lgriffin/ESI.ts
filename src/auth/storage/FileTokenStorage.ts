@@ -1,8 +1,8 @@
 /* eslint-disable security/detect-non-literal-fs-filename -- every path here is the token file the caller configured, or a sibling of it */
-import { AsyncLocalStorage } from 'async_hooks';
-import { randomUUID } from 'crypto';
-import { promises as fs } from 'fs';
-import * as path from 'path';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { randomUUID } from 'node:crypto';
+import { promises as fs } from 'node:fs';
+import * as path from 'node:path';
 import { systemClock } from '../../core/clock';
 import type { ITokenStorage, StoredToken } from '../types';
 

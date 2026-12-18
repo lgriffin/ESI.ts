@@ -205,9 +205,6 @@
       "sonarjs/no-nested-template-literals": 1,
       "sonarjs/prefer-regexp-exec": 2
     },
-    "src/EsiClient.ts": {
-      "@typescript-eslint/no-unused-vars": 4
-    },
     "src/adapters/PipelineTransport.ts": {
       "security/detect-object-injection": 1
     },
@@ -215,7 +212,6 @@
       "security/detect-object-injection": 1
     },
     "src/clients/BaseEsiClient.ts": {
-      "@typescript-eslint/no-unused-vars": 1,
       "security/detect-object-injection": 2
     },
     "src/core/BatchRequestHandler.ts": {
@@ -223,12 +219,6 @@
     },
     "src/core/RetryStrategy.ts": {
       "sonarjs/cognitive-complexity": 1
-    },
-    "src/core/endpoints/corporationEndpoints.ts": {
-      "@typescript-eslint/no-unused-vars": 1
-    },
-    "src/core/endpoints/mailEndpoints.ts": {
-      "@typescript-eslint/no-unused-vars": 1
     },
     "src/core/logger/ConsoleLogger.ts": {
       "security/detect-object-injection": 1

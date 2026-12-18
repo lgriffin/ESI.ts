@@ -29,7 +29,7 @@ interface CircuitRecord {
 }
 
 export class CircuitBreaker implements ICircuitBreaker {
-  private circuits: Map<string, CircuitRecord> = new Map();
+  private readonly circuits: Map<string, CircuitRecord> = new Map();
   private readonly failureThreshold: number;
   private readonly resetTimeoutMs: number;
   private readonly halfOpenMaxAttempts: number;

@@ -53,8 +53,8 @@ export class ApiClient {
   private tokenWrites = 0;
 
   constructor(
-    private clientId: string,
-    private link: string,
+    private readonly clientId: string,
+    private readonly link: string,
     private accessToken?: string,
   ) {
     this.link = this.link.replace(/\/$/, '');

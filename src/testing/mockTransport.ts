@@ -99,7 +99,7 @@ function templateMatcher(template: string): (url: URL) => boolean {
     .map((segment) =>
       /^\{[^}]+\}$/.test(segment)
         ? '[^/]+'
-        : segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+        : segment.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`),
     )
     .join('/');
   const expression = new RegExp(`^${pattern}/?$`);

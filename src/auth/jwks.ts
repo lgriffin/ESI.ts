@@ -1,4 +1,4 @@
-import { createPublicKey, KeyObject, verify } from 'crypto';
+import { createPublicKey, KeyObject, verify } from 'node:crypto';
 import type { FetchLike } from '../core/ApiClient';
 import { systemClock } from '../core/clock';
 import { TokenVerificationError } from './errors';
@@ -8,10 +8,10 @@ import { decodeAccessToken, DecodedAccessToken, EveJwtClaims } from './jwt';
 export const DEFAULT_SSO_JWKS_URL = 'https://login.eveonline.com/oauth/jwks';
 
 /** Issuer values EVE SSO puts in `iss`; both forms are in circulation. */
-const SSO_ISSUERS: readonly string[] = [
+const SSO_ISSUERS: ReadonlySet<string> = new Set([
   'login.eveonline.com',
   'https://login.eveonline.com',
-];
+]);
 
 /** The audience every EVE SSO access token carries next to the client id. */
 const SSO_AUDIENCE = 'EVE Online';
@@ -342,7 +342,7 @@ function checkClaims(
   nowMs: number,
   clockToleranceSeconds = 0,
 ): void {
-  if (typeof claims.iss !== 'string' || !SSO_ISSUERS.includes(claims.iss)) {
+  if (typeof claims.iss !== 'string' || !SSO_ISSUERS.has(claims.iss)) {
     throw new TokenVerificationError(
       'issuer',
       `Access token issuer ${String(claims.iss)} is not EVE SSO`,
