@@ -55,11 +55,7 @@ import {
   ETagCacheManager,
   ETagCacheConfig,
 } from './core/cache/ETagCacheManager';
-import { CircuitBreakerConfig } from './core/circuitBreaker/CircuitBreaker';
-import { RateLimiterConfig } from './core/rateLimiter/RateLimiter';
 import { RequestDeduplicator } from './core/RequestDeduplicator';
-import { RetryConfig } from './core/util/retry';
-import { IRetryStrategy } from './core/IRetryStrategy';
 import {
   EsiDiagnostics,
   type CacheStats,
@@ -371,9 +367,7 @@ export class EsiClient {
   get diagnostics(): EsiDiagnostics {
     // A view shares the root's middleware, so it reports through the root's.
     if (this.parent) return this.parent.diagnostics;
-    if (!this._diagnostics) {
-      this._diagnostics = diagnosticsFor(this.apiClient, this.etagCacheEnabled);
-    }
+    this._diagnostics ??= diagnosticsFor(this.apiClient, this.etagCacheEnabled);
     return this._diagnostics;
   }
 
@@ -456,8 +450,6 @@ let _defaultClient: EsiClient | null = null;
  * A process-wide `EsiClient`, built on first call from the `ESI_*` environment variables.
  */
 export function getDefaultClient(): EsiClient {
-  if (!_defaultClient) {
-    _defaultClient = new EsiClient();
-  }
+  _defaultClient ??= new EsiClient();
   return _defaultClient;
 }

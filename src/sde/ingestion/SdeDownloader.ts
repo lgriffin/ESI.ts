@@ -58,7 +58,7 @@ export class SdeDownloader {
     }
 
     try {
-      const lastLine = lines[lines.length - 1]!;
+      const lastLine = lines.at(-1)!;
       const parsed = JSON.parse(lastLine);
       return {
         buildNumber: String(parsed.buildNumber),

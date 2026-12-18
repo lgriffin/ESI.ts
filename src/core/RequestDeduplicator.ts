@@ -2,7 +2,7 @@ import { logDebug } from './logger/clientLog';
 import { IDeduplicator } from './IDeduplicator';
 
 export class RequestDeduplicator implements IDeduplicator {
-  private inflight = new Map<string, Promise<unknown>>();
+  private readonly inflight = new Map<string, Promise<unknown>>();
   private client: import('./ApiClient').ApiClient | null = null;
 
   setClient(client: import('./ApiClient').ApiClient | null): void {

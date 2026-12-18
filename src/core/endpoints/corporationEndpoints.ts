@@ -20,7 +20,6 @@ import {
   CorporationTitleSchema,
   CorporationIconSchema,
   CorporationStandingSchema,
-  CorporationWalletDivisionSchema,
 } from '../../schemas/corporation';
 import { BlueprintSchema } from '../../schemas/character';
 

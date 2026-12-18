@@ -13,7 +13,9 @@ import { PageResult } from '../core/pagination/AsyncPaginationIterator';
 import { logWarn } from '../core/logger/clientLog';
 
 export class AllianceClient extends BaseEsiClient<typeof allianceEndpoints> {
-  private contactApi: ReturnType<typeof createClient<typeof contactEndpoints>>;
+  private readonly contactApi: ReturnType<
+    typeof createClient<typeof contactEndpoints>
+  >;
 
   constructor(client: ApiClient) {
     super(client, allianceEndpoints);

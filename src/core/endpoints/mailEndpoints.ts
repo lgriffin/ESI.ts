@@ -4,7 +4,6 @@ import { fromOperation } from './fromOperation';
 import {
   MailHeaderSchema,
   MailMessageSchema,
-  MailLabelSchema,
   MailLabelsResponseSchema,
   MailingListSchema,
   MailIdSchema,

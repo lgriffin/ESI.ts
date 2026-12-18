@@ -6,7 +6,7 @@
 
 import { $loose } from 'zod/v4/core';
 import { $ZodTypeInternals } from 'zod/v4/core';
-import { KeyObject } from 'crypto';
+import { KeyObject } from 'node:crypto';
 import { z } from 'zod';
 import { ZodArray } from 'zod';
 import { ZodBoolean } from 'zod';

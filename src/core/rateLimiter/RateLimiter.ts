@@ -37,7 +37,7 @@ function getTokenCost(statusCode: number): number {
  */
 function retryAfterDeadline(value: string, now: number): number | undefined {
   const trimmed = value.trim();
-  if (/^\d+$/.test(trimmed)) return now + parseInt(trimmed, 10) * 1000;
+  if (/^\d+$/.test(trimmed)) return now + Number.parseInt(trimmed, 10) * 1000;
   if (!/[A-Za-z]/.test(trimmed)) return undefined;
   const date = Date.parse(trimmed);
   return Number.isNaN(date) ? undefined : date;
@@ -98,8 +98,8 @@ export class RateLimiter implements IRateLimiter {
 
   private globalErrorLimit: ErrorLimitState = { ...DEFAULT_ERROR_LIMIT };
 
-  private defaultBuckets: Map<string, GroupBucket> = new Map();
-  private userBuckets: Map<string, UserBucketSet> | null = null;
+  private readonly defaultBuckets: Map<string, GroupBucket> = new Map();
+  private readonly userBuckets: Map<string, UserBucketSet> | null = null;
   private fallbackBucket: GroupBucket;
 
   private lastCleanup: number = 0;
@@ -289,13 +289,13 @@ export class RateLimiter implements IRateLimiter {
     );
 
     if ('x-ratelimit-remaining' in headers) {
-      bucket.remaining = parseInt(headers['x-ratelimit-remaining'], 10);
+      bucket.remaining = Number.parseInt(headers['x-ratelimit-remaining'], 10);
     }
     if ('x-ratelimit-limit' in headers) {
-      bucket.limit = parseInt(headers['x-ratelimit-limit'], 10);
+      bucket.limit = Number.parseInt(headers['x-ratelimit-limit'], 10);
     }
     if ('x-ratelimit-used' in headers) {
-      bucket.used = parseInt(headers['x-ratelimit-used'], 10);
+      bucket.used = Number.parseInt(headers['x-ratelimit-used'], 10);
     }
     bucket.lastUpdated = now;
 
@@ -313,7 +313,7 @@ export class RateLimiter implements IRateLimiter {
     const errorLimit = this.resolveErrorLimit(requestHeaders);
     const reportedRemain =
       'x-esi-error-limit-remain' in headers
-        ? parseInt(headers['x-esi-error-limit-remain'], 10)
+        ? Number.parseInt(headers['x-esi-error-limit-remain'], 10)
         : undefined;
     // Inside the window of a budget already reported as exhausted, a response
     // reporting budget left was processed before the one that exhausted it
@@ -331,7 +331,10 @@ export class RateLimiter implements IRateLimiter {
       errorLimit.remain = reportedRemain;
     }
     if ('x-esi-error-limit-reset' in headers) {
-      errorLimit.reset = parseInt(headers['x-esi-error-limit-reset'], 10);
+      errorLimit.reset = Number.parseInt(
+        headers['x-esi-error-limit-reset'],
+        10,
+      );
     }
     if (reportedRemain !== undefined && reportedRemain <= 0) {
       errorLimit.exhaustedUntil = now + errorLimit.reset * 1000;
