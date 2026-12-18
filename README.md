@@ -141,7 +141,7 @@ A request no route answers is rejected with an `EsiConfigurationError` naming th
 
 ## The engineering stance
 
-The project is run to a written [engineering charter](guides/CHARTER.md). It has <!-- metric:charterRequirements -->70<!-- /metric --> numbered requirements, each in the same EARS form as the test specification, and each with a status that says whether a machine enforces it: <!-- metric:charterEnforced -->55<!-- /metric --> are **Enforced**, <!-- metric:charterPractised -->6<!-- /metric --> Practised, <!-- metric:charterPartial -->8<!-- /metric --> Partial and <!-- metric:charterGap -->1<!-- /metric --> Gap. A gap is recorded, never hidden. Seven positions explain most of the choices:
+The project is run to a written [engineering charter](guides/CHARTER.md). It has <!-- metric:charterRequirements -->71<!-- /metric --> numbered requirements, each in the same EARS form as the test specification, and each with a status that says whether a machine enforces it: <!-- metric:charterEnforced -->56<!-- /metric --> are **Enforced**, <!-- metric:charterPractised -->6<!-- /metric --> Practised, <!-- metric:charterPartial -->8<!-- /metric --> Partial and <!-- metric:charterGap -->1<!-- /metric --> Gap. A gap is recorded, never hidden. Seven positions explain most of the choices:
 
 1. **The custom clients are the product.** ESI.ts is a library of hand-written, curated domain clients. Method names, argument shapes, wire fixes and validation strictness are product decisions. Generation serves the clients and never replaces them, and a gate fails any change that deprecates one ([Client architecture](guides/CLIENT-ARCHITECTURE.md)).
 2. **The OpenAPI spec is upstream.** Types, cache TTLs, rate-limit groups, scopes and <!-- metric:operations -->235<!-- /metric --> typed operations are generated from it, and CI fails when they go stale. Drift reports keep the hand-written code honest against it.
@@ -160,7 +160,7 @@ Measured on `master` at `035e73e` (12.4.1) on 2026-11-25 with the commands shown
 | Tests run offline         | 12,284 tests in 393 suites; 12,075 run, 0 failing (208 live tests skip without credentials or an SDE export, one without a build)                                                                                                                                                                                                                                                                                                           | `npm test`, `fuzz`, `faults`, `contract:replay`, `test:integration`         |
 | Unit, BDD and composition | 365 suites, 10,493 tests                                                                                                                                                                                                                                                                                                                                                                                                                    | `npm test`                                                                  |
 | Coverage                  | 99.4% statements, 97.4% branches, 98.0% functions, 99.7% lines                                                                                                                                                                                                                                                                                                                                                                              | `npm run coverage` (floors 90 / 80 / 75 / 90)                               |
-| Executable specification  | <!-- metric:requirements -->1,002<!-- /metric --> EARS requirements, <!-- metric:scenarios -->1,292<!-- /metric --> scenarios, <!-- metric:featureFiles -->97<!-- /metric --> feature files                                                                                                                                                                                                                                                 | `npm run ears`                                                              |
+| Executable specification  | <!-- metric:requirements -->1,021<!-- /metric --> EARS requirements, <!-- metric:scenarios -->1,318<!-- /metric --> scenarios, <!-- metric:featureFiles -->98<!-- /metric --> feature files                                                                                                                                                                                                                                                 | `npm run ears`                                                              |
 | Property and fuzz tests   | 1,276 tests; 10,000 runs a property nightly                                                                                                                                                                                                                                                                                                                                                                                                 | `npm run fuzz`                                                              |
 | Transport fault catalogue | 159 faults through the real pipeline                                                                                                                                                                                                                                                                                                                                                                                                        | `npm run faults`                                                            |
 | Recorded ESI payloads     | 128 replay tests, re-recorded nightly with a drift PR                                                                                                                                                                                                                                                                                                                                                                                       | `npm run contract:replay`                                                   |
@@ -174,15 +174,16 @@ Every tier has to prove it can fail: a negative fixture, a killed mutant or a ca
 
 ## Packages in the box
 
-| Import                        | What it holds                                                                                                         |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `@lgriffin/esi.ts`            | `EsiClient`, `EsiClientBuilder`, `EsiApiFactory`, domain clients, auth, errors, generated types and scopes            |
-| `@lgriffin/esi.ts/schemas`    | The Zod response schemas                                                                                              |
-| `@lgriffin/esi.ts/errors`     | Error classes and type guards, including the auth errors                                                              |
-| `@lgriffin/esi.ts/testing`    | `createMockTransport` and `TestDataFactory` for your own tests                                                        |
-| `@lgriffin/esi.ts/client`     | `createEsi`, the spec-shaped low-level surface: `esi.public` (authenticated calls do not compile), `esi.as(identity)` |
-| `@lgriffin/esi.ts/sde`        | `SdeDataProvider` (YAML and ZIP, through the optional peers `js-yaml` and `adm-zip`) and `MemorySdeProvider`          |
-| `@lgriffin/esi.ts/sde/memory` | `MemorySdeProvider` alone, with no file-system or parser code, for browsers and bundles                               |
+| Import                        | What it holds                                                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `@lgriffin/esi.ts`            | `EsiClient`, `EsiClientBuilder`, `EsiApiFactory`, domain clients, auth, errors, generated types and scopes              |
+| `@lgriffin/esi.ts/schemas`    | The Zod response schemas                                                                                                |
+| `@lgriffin/esi.ts/errors`     | Error classes and type guards, including the auth errors                                                                |
+| `@lgriffin/esi.ts/testing`    | `createMockTransport` and `TestDataFactory` for your own tests                                                          |
+| `@lgriffin/esi.ts/client`     | `createEsi`, the spec-shaped low-level surface: `esi.public` (authenticated calls do not compile), `esi.as(identity)`   |
+| `@lgriffin/esi.ts/sde`        | `SdeDataProvider` (YAML and ZIP, through the optional peers `js-yaml` and `adm-zip`) and `MemorySdeProvider`            |
+| `@lgriffin/esi.ts/sde/memory` | `MemorySdeProvider` alone, with no file-system or parser code, for browsers and bundles                                 |
+| `@lgriffin/esi.ts/mcp`        | An MCP server over the custom clients for AI agents, the `esi-mcp` command, and an agent skill ([guide](guides/MCP.md)) |
 
 ```typescript
 import { MarketOrderSchema } from '@lgriffin/esi.ts/schemas';
@@ -210,6 +211,7 @@ The README orients and the guides are canonical. Each guide opens with the chart
 | [Errors](guides/ERRORS.md)                         | Error classes, type guards, retryability, safe mode                                                   |
 | [Runtime validation](guides/RUNTIME-VALIDATION.md) | Zod response and request validation                                                                   |
 | [Logging](guides/LOGGING.md)                       | `ILogger`, per-client loggers, pino, `ESI_LOG_LEVEL`                                                  |
+| [MCP server for agents](guides/MCP.md)             | The `esi-mcp` command, its tools and settings, the agent skill, embedding the server                  |
 | [Static data (SDE)](guides/SDE.md)                 | The offline Static Data Export module: its role, isolation, API ([module README](src/sde/README.md))  |
 
 | How it is built                                        |                                                                                 |
@@ -233,7 +235,7 @@ The README orients and the guides are canonical. Each guide opens with the chart
 
 ## Examples
 
-`examples/` has <!-- metric:examples -->58<!-- /metric --> runnable scripts, each with an npm script. The public ones run against live ESI every night, and a failure opens an issue.
+`examples/` has <!-- metric:examples -->59<!-- /metric --> runnable scripts, each with an npm script. The public ones run against live ESI every night, and a failure opens an issue.
 
 ```bash
 npm run example:status      # quickest smoke test, no token

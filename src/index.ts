@@ -25,6 +25,7 @@ export {
 
 // Base client (for custom domain client implementations)
 export { BaseEsiClient } from './clients/BaseEsiClient';
+export type { EsiEndpointDescription } from './clients/describeEndpoints';
 
 // Domain clients
 export { AllianceClient } from './clients/AllianceClient';

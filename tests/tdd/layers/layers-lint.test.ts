@@ -323,3 +323,42 @@ describe('layer lint rule', () => {
     expect(layers.BASELINE).toEqual({});
   });
 });
+
+describe('ARCH-15: the MCP server is a consumer of the entry points', () => {
+  it.each([
+    // The MCP server (ARCH-15) reaches the library through its entry
+    // points only, like a consumer...
+    ['src/mcp/server.ts', '../core/ApiClient', 'mcp'],
+    ['src/mcp/server.ts', '../clients/MarketClient', 'mcp'],
+    ['src/mcp/server.ts', '../EsiClient', 'mcp'],
+    ['src/mcp/server.ts', '../client', 'mcp'],
+    ['src/mcp/tools/public.ts', '../../core/constants', 'mcp'],
+    ['src/mcp/tools/public.ts', '../../sde', 'mcp'],
+    ['src/mcp/server.ts', 'pino', 'mcp'],
+    ['src/mcp/server.ts', '@lgriffin/esi.ts', 'mcp'],
+    // ...and nothing in the library reaches the server.
+    ['src/index.ts', './mcp', 'mcpSideModule'],
+    ['src/EsiClient.ts', './mcp/server', 'mcpSideModule'],
+    ['src/clients/MarketClient.ts', '../mcp/paging', 'mcpSideModule'],
+    ['src/client/Esi.ts', '../mcp', 'mcpSideModule'],
+    ['src/index.ts', '@lgriffin/esi.ts/mcp', 'mcpSideModule'],
+    ['src/core/ApiClient.ts', '../mcp', 'mcpSideModule'],
+    ['src/sde/index.ts', '../mcp', 'mcpSideModule'],
+  ])('%s may not import %s', async (file, specifier, layer) => {
+    expect(await violations(file, specifier)).toEqual([layer]);
+  });
+
+  it.each([
+    ['src/mcp/server.ts', '../index'],
+    ['src/mcp/server.ts', '../index.js'],
+    ['src/mcp/server.ts', '../errors'],
+    ['src/mcp/tools/public.ts', '../../index'],
+    ['src/mcp/tools/public.ts', '../paging'],
+    ['src/mcp/server.ts', './tools/public'],
+    ['src/mcp/server.ts', 'zod'],
+    ['src/mcp/server.ts', '@modelcontextprotocol/sdk/server/mcp.js'],
+    ['src/mcp/cli.ts', 'node:process'],
+  ])('%s may import %s', async (file, specifier) => {
+    expect(await violations(file, specifier)).toEqual([]);
+  });
+});

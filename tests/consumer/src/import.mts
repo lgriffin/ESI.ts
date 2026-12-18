@@ -40,6 +40,7 @@ import {
 } from '@lgriffin/esi.ts/client';
 import { MemorySdeProvider, type EveType } from '@lgriffin/esi.ts/sde';
 import { MemorySdeProvider as MemoryOnlyProvider } from '@lgriffin/esi.ts/sde/memory';
+import { createEsiMcpServer, allEsiMcpTools } from '@lgriffin/esi.ts/mcp';
 import * as rootModule from '@lgriffin/esi.ts';
 import * as errorsModule from '@lgriffin/esi.ts/errors';
 import * as schemasModule from '@lgriffin/esi.ts/schemas';
@@ -47,6 +48,7 @@ import * as testingModule from '@lgriffin/esi.ts/testing';
 import * as clientModule from '@lgriffin/esi.ts/client';
 import * as sdeModule from '@lgriffin/esi.ts/sde';
 import * as sdeMemoryModule from '@lgriffin/esi.ts/sde/memory';
+import * as mcpModule from '@lgriffin/esi.ts/mcp';
 
 const require = createRequire(import.meta.url);
 const pkg = require('@lgriffin/esi.ts/package.json') as { version: string };
@@ -93,7 +95,8 @@ const esmTyped: [
   HasDefault<typeof clientModule>,
   HasDefault<typeof sdeModule>,
   HasDefault<typeof sdeMemoryModule>,
-] = [false, false, false, false, false, false, false];
+  HasDefault<typeof mcpModule>,
+] = [false, false, false, false, false, false, false, false];
 for (const [index, namespace] of [
   rootModule,
   errorsModule,
@@ -102,6 +105,7 @@ for (const [index, namespace] of [
   clientModule,
   sdeModule,
   sdeMemoryModule,
+  mcpModule,
 ].entries()) {
   assert.equal(esmTyped[index], 'default' in namespace, `sub-path ${index}`);
 }
@@ -255,6 +259,17 @@ assert.equal(
 assert.equal(
   new MemoryOnlyProvider({ types: [type] }).getType(587)?.name,
   'Rifter',
+);
+
+// ./mcp: a server over a real client lists its tools without a request
+assert.ok(allEsiMcpTools.length > 20);
+assert.equal(
+  typeof createEsiMcpServer({
+    client: new EsiClient({
+      userAgent: 'consumer-contract/1.0 (ci@example.com)',
+    }),
+  }).connect,
+  'function',
 );
 
 console.log(`import: @lgriffin/esi.ts ${pkg.version} OK`);

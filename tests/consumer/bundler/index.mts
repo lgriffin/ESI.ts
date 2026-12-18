@@ -14,6 +14,7 @@ import { createMockTransport, TestDataFactory } from '@lgriffin/esi.ts/testing';
 import { createEsi, identityFromToken } from '@lgriffin/esi.ts/client';
 import { MemorySdeProvider } from '@lgriffin/esi.ts/sde';
 import { MemorySdeProvider as MemoryOnlyProvider } from '@lgriffin/esi.ts/sde/memory';
+import { selectEsiMcpTools } from '@lgriffin/esi.ts/mcp';
 
 export async function players(client: EsiClient): Promise<number> {
   const status: ServerStatus = await client.status.getStatus();
@@ -32,6 +33,7 @@ export function checks(): boolean[] {
     typeof createEsi({ userAgent: 'bundler/1.0 (ci@example.com)' }).as(
       identityFromToken('token'),
     ).character === 'function',
+    selectEsiMcpTools({}).every((tool) => tool.access === 'public'),
     createMockTransport().respond({ path: '/status', body: {} }).routes
       .length === 1,
   ];

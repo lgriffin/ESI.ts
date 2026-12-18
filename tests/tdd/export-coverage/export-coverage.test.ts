@@ -118,6 +118,7 @@ describe('export coverage', () => {
         ['./client', 'src/client/index.ts'],
         ['./sde', 'src/sde/index.ts'],
         ['./sde/memory', 'src/sde/memory.ts'],
+        ['./mcp', 'src/mcp/index.ts'],
       ]);
     });
 

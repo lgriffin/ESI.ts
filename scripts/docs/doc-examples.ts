@@ -154,6 +154,7 @@ function main(): number {
       `typescript@${installedVersion('typescript')}`,
       `@types/node@${installedVersion('@types/node')}`,
       `@types/jest@${installedVersion('@types/jest')}`,
+      `@modelcontextprotocol/sdk@${installedVersion('@modelcontextprotocol/sdk')}`,
     ]);
 
     step('Type-check every block (nodenext and bundler resolution)');

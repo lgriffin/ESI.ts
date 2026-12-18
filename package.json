@@ -84,10 +84,25 @@
         "default": "./dist/sde/memory.js"
       }
     },
+    "./mcp": {
+      "import": {
+        "types": "./dist/mcp/index.d.mts",
+        "default": "./dist/mcp/index.mjs"
+      },
+      "require": {
+        "types": "./dist/mcp/index.d.ts",
+        "default": "./dist/mcp/index.js"
+      }
+    },
     "./package.json": "./package.json"
+  },
+  "bin": {
+    "esi-mcp": "bin/esi-mcp.cjs"
   },
   "files": [
     "dist",
+    "bin",
+    "skills",
     "README.md",
     "LICENSE",
     "NOTICE",
@@ -144,6 +159,7 @@
     "example:faction-details": "ts-node examples/faction-warfare-details.ts",
     "example:industry-mining": "ts-node examples/industry-mining.ts",
     "example:market-orders": "ts-node examples/market-orders.ts",
+    "example:mcp": "ts-node examples/mcp-agent-session.ts",
     "example:universe-encyclopedia": "ts-node examples/universe-encyclopedia.ts",
     "example:corp-contracts-wallet": "ts-node examples/corp-contracts-wallet.ts",
     "example:dogma-meta-sov": "ts-node examples/dogma-meta-sov.ts",
@@ -405,10 +421,14 @@
     "typescript7": "npm:typescript@^7.0.2"
   },
   "peerDependencies": {
+    "@modelcontextprotocol/sdk": ">=1.32.0 <2",
     "adm-zip": ">=0.4.11",
     "js-yaml": ">=3.13.1"
   },
   "peerDependenciesMeta": {
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    },
     "adm-zip": {
       "optional": true
     },

@@ -41,6 +41,7 @@ export const DOCUMENTED_SUBPATHS = [
   './client',
   './sde',
   './sde/memory',
+  './mcp',
 ] as const;
 
 /**

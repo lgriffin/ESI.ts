@@ -29,6 +29,7 @@ export const IMPORT_MAP: Readonly<Record<string, string>> = {
   '../src/client': '@lgriffin/esi.ts/client',
   '../src/sde': '@lgriffin/esi.ts/sde',
   '../src/sde/memory': '@lgriffin/esi.ts/sde/memory',
+  '../src/mcp': '@lgriffin/esi.ts/mcp',
 };
 
 /** The showcase's sections, in page order. */

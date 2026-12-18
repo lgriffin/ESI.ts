@@ -22,6 +22,7 @@
       ],
       "extra-files": [
         "src/core/constants.ts",
+        "src/mcp/version.ts",
         { "type": "generic", "path": "README.md" },
         {
           "type": "json",

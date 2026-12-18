@@ -12,7 +12,8 @@
  * 2. Copy `tests/consumer/` next to the tarball, outside the repository so
  *    module resolution cannot fall back to the repo's own `node_modules`.
  * 3. `npm install` the tarball, `typescript` at the `--typescript` version,
- *    a matching `@types/node`, and `esbuild`, but not the optional peers of
+ *    a matching `@types/node`, `esbuild` and `@modelcontextprotocol/sdk`
+ *    (the peer `./mcp` is built on), but not the optional peers of
  *    `./sde` (js-yaml, adm-zip): `./sde` must load without them and name them
  *    when a feature needs one.
  * 4. Check that the packed `exports` map lists exactly the documented
@@ -28,7 +29,8 @@
  *    stubbed fetch), and check dual-build parity.
  * 7. Bundle `./errors` with esbuild and check it does not pull in the
  *    clients.
- * 8. Install js-yaml and adm-zip, then load real SDE YAML and ZIP files
+ * 8. Run the installed `esi-mcp` command the way an MCP host does.
+ * 9. Install js-yaml and adm-zip, then load real SDE YAML and ZIP files
  *    through both the CommonJS and ES module builds of `./sde`.
  *
  * --typescript takes `repo` (the default: this repository's version),
@@ -328,6 +330,8 @@ async function main(): Promise<void> {
       `typescript@${typescriptVersion}`,
       `@types/node@${typesNodeSpec(typescriptVersion)}`,
       `esbuild@${installedVersion('esbuild')}`,
+      // The optional peer ./mcp is built on: the consumers import ./mcp.
+      `@modelcontextprotocol/sdk@${installedVersion('@modelcontextprotocol/sdk')}`,
     ]);
     console.log(
       `  typescript ${installedVersion('typescript', consumer)}, @types/node ${installedVersion('@types/node', consumer)}, esbuild ${installedVersion('esbuild', consumer)}`,
@@ -456,6 +460,11 @@ async function main(): Promise<void> {
       console.log(indent(shaken.problems.join('\n')));
       failures.push('tree shaking');
     }
+
+    step('The esi-mcp command over stdio');
+    process.stdout.write(
+      indent(run('node', ['runtime/mcp-command.mjs'], consumer)),
+    );
 
     step('./sde with its optional peers installed');
     npmInstall(consumer, [

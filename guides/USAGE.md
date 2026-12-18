@@ -451,7 +451,7 @@ const scope: EsiScope = 'esi-assets.read_assets.v1';
 
 ## 8. Examples
 
-`examples/` holds <!-- metric:examples -->58<!-- /metric --> scripts. Every one is type-checked on each pull request that touches it, and nightly. The public ones also run against live ESI every night (`nightly-examples.yml`), and a failure opens one issue per example. Each has an npm script:
+`examples/` holds <!-- metric:examples -->59<!-- /metric --> scripts. Every one is type-checked on each pull request that touches it, and nightly. The public ones also run against live ESI every night (`nightly-examples.yml`), and a failure opens one issue per example. Each has an npm script:
 
 ```bash
 # Public (no token)
