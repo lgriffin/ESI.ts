@@ -331,9 +331,11 @@ describe('CursorPaginationHandler', () => {
 
       const result = await CursorPaginationHandler.fetchAll(
         client,
-        'corporations/123/projects',
-        'GET',
-        false,
+        {
+          endpoint: 'corporations/123/projects',
+          method: 'GET',
+          requiresAuth: false,
+        },
         firstPageData,
         cursors,
       );
@@ -362,9 +364,11 @@ describe('CursorPaginationHandler', () => {
 
       const result = await CursorPaginationHandler.fetchAll(
         client,
-        'corporations/123/projects',
-        'GET',
-        false,
+        {
+          endpoint: 'corporations/123/projects',
+          method: 'GET',
+          requiresAuth: false,
+        },
         firstPageData,
         firstCursors,
       );
@@ -386,9 +390,11 @@ describe('CursorPaginationHandler', () => {
 
       const result = await CursorPaginationHandler.fetchAll(
         client,
-        'corporations/123/projects',
-        'GET',
-        false,
+        {
+          endpoint: 'corporations/123/projects',
+          method: 'GET',
+          requiresAuth: false,
+        },
         firstPageData,
         firstCursors,
       );
@@ -409,9 +415,11 @@ describe('CursorPaginationHandler', () => {
 
       await CursorPaginationHandler.fetchAll(
         client,
-        'corporations/123/projects',
-        'GET',
-        false,
+        {
+          endpoint: 'corporations/123/projects',
+          method: 'GET',
+          requiresAuth: false,
+        },
         firstPageData,
         firstCursors,
       );
@@ -430,12 +438,13 @@ describe('CursorPaginationHandler', () => {
 
       const result = await CursorPaginationHandler.fetchAll(
         client,
-        'corporations/123/projects',
-        'GET',
-        false,
+        {
+          endpoint: 'corporations/123/projects',
+          method: 'GET',
+          requiresAuth: false,
+        },
         [{ id: 1 }],
         { before: null, after: 'c1' },
-        undefined,
         { maxPages: 2 },
       );
 
@@ -464,12 +473,13 @@ describe('CursorPaginationHandler', () => {
 
       const error = await CursorPaginationHandler.fetchAll(
         client,
-        'corporations/123/projects',
-        'GET',
-        false,
+        {
+          endpoint: 'corporations/123/projects',
+          method: 'GET',
+          requiresAuth: false,
+        },
         firstPageData,
         firstCursors,
-        undefined,
         { maxPages: 2 },
       ).then(
         () => undefined,
@@ -499,12 +509,13 @@ describe('CursorPaginationHandler', () => {
 
       const result = await CursorPaginationHandler.fetchAll(
         client,
-        'corporations/123/projects',
-        'GET',
-        false,
+        {
+          endpoint: 'corporations/123/projects',
+          method: 'GET',
+          requiresAuth: false,
+        },
         [{ id: 1 }],
         { before: null, after: 'c1' },
-        undefined,
         { maxPages: 2 },
       );
 
@@ -531,12 +542,13 @@ describe('CursorPaginationHandler', () => {
 
       const result = await CursorPaginationHandler.fetchAll(
         client,
-        'corporations/123/projects',
-        'GET',
-        false,
+        {
+          endpoint: 'corporations/123/projects',
+          method: 'GET',
+          requiresAuth: false,
+        },
         firstPageData,
         firstCursors,
-        undefined,
         {},
       );
 
@@ -553,12 +565,13 @@ describe('CursorPaginationHandler', () => {
       await expect(
         CursorPaginationHandler.fetchAll(
           client,
-          'corporations/123/projects',
-          'GET',
-          false,
+          {
+            endpoint: 'corporations/123/projects',
+            method: 'GET',
+            requiresAuth: false,
+          },
           firstPageData,
           firstCursors,
-          undefined,
           {},
         ),
       ).rejects.toMatchObject({ statusCode: 500 });
@@ -583,9 +596,11 @@ describe('CursorPaginationHandler', () => {
 
       const result = await CursorPaginationHandler.fetchAll(
         authedClient,
-        'corporations/123/projects',
-        'GET',
-        true,
+        {
+          endpoint: 'corporations/123/projects',
+          method: 'GET',
+          requiresAuth: true,
+        },
         [{ id: 1 }],
         { before: null, after: 'c1' },
       );
@@ -616,9 +631,11 @@ describe('CursorPaginationHandler', () => {
 
       const result = await CursorPaginationHandler.fetchAll(
         client,
-        'corporations/123/projects',
-        'GET',
-        false,
+        {
+          endpoint: 'corporations/123/projects',
+          method: 'GET',
+          requiresAuth: false,
+        },
         firstPageData,
         firstCursors,
       );
@@ -684,9 +701,7 @@ describe('CursorPaginationHandler', () => {
 
       const result = await CursorPaginationHandler.fetchAll(
         client,
-        'corps/123/projects',
-        'GET',
-        false,
+        { endpoint: 'corps/123/projects', method: 'GET', requiresAuth: false },
         [{ id: 1 }],
         { before: null, after: 'c1' },
       );
@@ -731,16 +746,13 @@ describe('CursorPaginationHandler', () => {
 
   describe('exact logging, caching and failure budget', () => {
     const run = (
-      pageFetch: Parameters<typeof CursorPaginationHandler.fetchAll>[8],
+      pageFetch: Parameters<typeof CursorPaginationHandler.fetchAll>[5],
     ) =>
       CursorPaginationHandler.fetchAll(
         client,
-        'corps/1/projects',
-        'GET',
-        false,
+        { endpoint: 'corps/1/projects', method: 'GET', requiresAuth: false },
         [{ id: 1 }],
         { before: null, after: 'c1' },
-        undefined,
         {},
         pageFetch,
       );

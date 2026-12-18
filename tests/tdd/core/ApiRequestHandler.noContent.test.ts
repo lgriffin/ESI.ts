@@ -33,7 +33,10 @@ describe('ApiRequestHandler no-content answers', () => {
     });
 
     await expect(
-      handleRequest(client, 'v1/contracts/public/items/1/', 'GET'),
+      handleRequest(client, {
+        endpoint: 'v1/contracts/public/items/1/',
+        method: 'GET',
+      }),
     ).rejects.toThrow('Invalid JSON response');
   });
 
@@ -43,18 +46,13 @@ describe('ApiRequestHandler no-content answers', () => {
       headers: { 'content-length': '0' },
     });
 
-    const result = await handleRequest(
-      client,
-      'v1/contracts/public/items/2/',
-      'GET',
-      undefined,
-      false,
-      true,
-      undefined,
-      undefined,
-      undefined,
-      true,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'v1/contracts/public/items/2/',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: true,
+      emptyWhenNoContent: true,
+    });
 
     expect(result.status).toBe(200);
     expect(result.body).toBeUndefined();
@@ -68,18 +66,13 @@ describe('ApiRequestHandler no-content answers', () => {
       headers: { 'content-length': '0' },
     });
 
-    await handleRequest(
-      client,
-      'v1/contracts/public/items/4/',
-      'GET',
-      undefined,
-      false,
-      true,
-      undefined,
-      undefined,
-      undefined,
-      true,
-    );
+    await handleRequest(client, {
+      endpoint: 'v1/contracts/public/items/4/',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: true,
+      emptyWhenNoContent: true,
+    });
 
     expect(
       logCalls(logger).filter(([, message]) =>
@@ -102,18 +95,13 @@ describe('ApiRequestHandler no-content answers', () => {
       }),
     );
 
-    const result = await handleRequest(
-      client,
-      'v1/contracts/public/items/5/',
-      'GET',
-      undefined,
-      false,
-      true,
-      undefined,
-      undefined,
-      undefined,
-      true,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'v1/contracts/public/items/5/',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: true,
+      emptyWhenNoContent: true,
+    });
 
     expect(result.status).toBe(204);
     expect(result.body).toBeUndefined();
@@ -123,18 +111,13 @@ describe('ApiRequestHandler no-content answers', () => {
     fetchMock.mockResponseOnce('', { status: 200 });
 
     await expect(
-      handleRequest(
-        client,
-        'v1/contracts/public/items/3/',
-        'GET',
-        undefined,
-        false,
-        true,
-        undefined,
-        undefined,
-        undefined,
-        true,
-      ),
+      handleRequest(client, {
+        endpoint: 'v1/contracts/public/items/3/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        emptyWhenNoContent: true,
+      }),
     ).rejects.toThrow('Invalid JSON response');
   });
 });

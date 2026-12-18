@@ -111,18 +111,16 @@ export class PipelineTransport implements OperationTransport {
       this.client.getDatasource(),
     );
     const emptyWhenNoContent = meta.emptyWhenNoContent === true;
-    const response = await handleRequest(
-      this.client,
-      url,
-      meta.method,
-      req.body,
+    const response = await handleRequest(this.client, {
+      endpoint: url,
+      method: meta.method,
+      body: req.body,
       requiresAuth,
-      true,
-      template,
-      undefined,
-      meta.textResponse,
+      useETag: true,
+      templatePath: template,
+      textResponse: meta.textResponse,
       emptyWhenNoContent,
-    );
+    });
     this.observe?.(response);
     // No content (a 204, or ESI's empty 200) on a route that documents it is
     // an empty list, read by the same helper the custom clients use.

@@ -55,11 +55,12 @@ describe('requestPipeline/headers', () => {
     it('should include standard headers', () => {
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/status/`,
-        'GET',
-        false,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -72,11 +73,12 @@ describe('requestPipeline/headers', () => {
     it('should send the configured clientId as the X-User-Agent header', () => {
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/status/`,
-        'GET',
-        false,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -92,11 +94,12 @@ describe('requestPipeline/headers', () => {
       const defaultClient = new ApiClient('esi-client', BASE_URL);
       const headers = buildRequestHeaders(
         defaultClient,
-        `${BASE_URL}/v1/status/`,
-        'GET',
-        false,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -116,11 +119,12 @@ describe('requestPipeline/headers', () => {
         const badClient = new ApiClient(clientId, BASE_URL);
         const headers = buildRequestHeaders(
           badClient,
-          `${BASE_URL}/v1/status/`,
-          'GET',
-          false,
-          false,
-          undefined,
+          {
+            url: `${BASE_URL}/v1/status/`,
+            method: 'GET',
+            requiresAuth: false,
+            useETag: false,
+          },
           nullCache,
         ) as Record<string, string>;
 
@@ -136,11 +140,12 @@ describe('requestPipeline/headers', () => {
       );
       const headers = buildRequestHeaders(
         spacedClient,
-        `${BASE_URL}/v1/status/`,
-        'GET',
-        false,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -151,11 +156,12 @@ describe('requestPipeline/headers', () => {
       client.setCompatibilityDate('2025-01-15');
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/status/`,
-        'GET',
-        false,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -165,11 +171,12 @@ describe('requestPipeline/headers', () => {
     it('should fall back to default compatibility date when not set', () => {
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/status/`,
-        'GET',
-        false,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -180,11 +187,12 @@ describe('requestPipeline/headers', () => {
       client.setLanguage('de');
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/status/`,
-        'GET',
-        false,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -194,11 +202,12 @@ describe('requestPipeline/headers', () => {
     it('should not include Accept-Language when language is not set', () => {
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/status/`,
-        'GET',
-        false,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -209,11 +218,12 @@ describe('requestPipeline/headers', () => {
       expect(() =>
         buildRequestHeaders(
           client,
-          `${BASE_URL}/v1/characters/123/`,
-          'GET',
-          true,
-          false,
-          undefined,
+          {
+            url: `${BASE_URL}/v1/characters/123/`,
+            method: 'GET',
+            requiresAuth: true,
+            useETag: false,
+          },
           nullCache,
         ),
       ).toThrow('Authorization header is required');
@@ -223,11 +233,12 @@ describe('requestPipeline/headers', () => {
       client.setAccessToken('my-token');
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/characters/123/`,
-        'GET',
-        true,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/characters/123/`,
+          method: 'GET',
+          requiresAuth: true,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -238,11 +249,12 @@ describe('requestPipeline/headers', () => {
       client.setAccessToken('my-token');
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/characters/123/`,
-        'GET',
-        true,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/characters/123/`,
+          method: 'GET',
+          requiresAuth: true,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -253,11 +265,13 @@ describe('requestPipeline/headers', () => {
     it('should include Content-Type when body is provided', () => {
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/status/`,
-        'POST',
-        false,
-        false,
-        { foo: 'bar' },
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'POST',
+          requiresAuth: false,
+          useETag: false,
+          body: { foo: 'bar' },
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -267,11 +281,12 @@ describe('requestPipeline/headers', () => {
     it('should not include Content-Type when body is not provided', () => {
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/status/`,
-        'GET',
-        false,
-        false,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'GET',
+          requiresAuth: false,
+          useETag: false,
+        },
         nullCache,
       ) as Record<string, string>;
 
@@ -286,11 +301,12 @@ describe('requestPipeline/headers', () => {
 
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/status/`,
-        'GET',
-        false,
-        true,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'GET',
+          requiresAuth: false,
+          useETag: true,
+        },
         withCache,
       ) as Record<string, string>;
 
@@ -305,11 +321,12 @@ describe('requestPipeline/headers', () => {
 
       const headers = buildRequestHeaders(
         client,
-        `${BASE_URL}/v1/status/`,
-        'POST',
-        false,
-        true,
-        undefined,
+        {
+          url: `${BASE_URL}/v1/status/`,
+          method: 'POST',
+          requiresAuth: false,
+          useETag: true,
+        },
         withCache,
       ) as Record<string, string>;
 

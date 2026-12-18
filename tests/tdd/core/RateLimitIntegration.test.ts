@@ -33,7 +33,12 @@ describe('Rate Limit Integration (handleRequest)', () => {
       },
     });
 
-    await handleRequest(client, 'status', 'GET', undefined, false, false);
+    await handleRequest(client, {
+      endpoint: 'status',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     // Rate limiter is in test mode so updates are skipped, but
     // the flow itself should not error
@@ -49,7 +54,12 @@ describe('Rate Limit Integration (handleRequest)', () => {
     });
 
     await expect(
-      handleRequest(client, 'universe/types', 'GET', undefined, false, false),
+      handleRequest(client, {
+        endpoint: 'universe/types',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: false,
+      }),
     ).rejects.toMatchObject({
       statusCode: 429,
     });
@@ -64,7 +74,12 @@ describe('Rate Limit Integration (handleRequest)', () => {
     });
 
     await expect(
-      handleRequest(client, 'universe/types', 'GET', undefined, false, false),
+      handleRequest(client, {
+        endpoint: 'universe/types',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: false,
+      }),
     ).rejects.toMatchObject({
       statusCode: 420,
     });
@@ -80,14 +95,12 @@ describe('Rate Limit Integration (handleRequest)', () => {
     });
 
     await expect(
-      handleRequest(
-        client,
-        'characters/999999',
-        'GET',
-        undefined,
-        false,
-        false,
-      ),
+      handleRequest(client, {
+        endpoint: 'characters/999999',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: false,
+      }),
     ).rejects.toMatchObject({
       statusCode: 404,
     });
@@ -108,14 +121,12 @@ describe('Rate Limit Integration (handleRequest)', () => {
       },
     });
 
-    const result = await handleRequest(
-      client,
-      'alliances',
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'alliances',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
     expect(result.body).toEqual([1, 2, 3]);
   });
 
@@ -133,15 +144,13 @@ describe('Rate Limit Integration (handleRequest)', () => {
       },
     });
 
-    await handleRequest(
-      client,
-      'markets/10000002/orders',
-      'GET',
-      undefined,
-      false,
-      false,
-      'markets/{regionId}/orders',
-    );
+    await handleRequest(client, {
+      endpoint: 'markets/10000002/orders',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+      templatePath: 'markets/{regionId}/orders',
+    });
 
     expect(checkSpy).toHaveBeenCalledWith(
       'markets/{regionId}/orders',
@@ -169,7 +178,12 @@ describe('Rate Limit Integration (handleRequest)', () => {
       },
     });
 
-    await handleRequest(client, 'status', 'GET', undefined, false, false);
+    await handleRequest(client, {
+      endpoint: 'status',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(checkSpy).toHaveBeenCalledWith(undefined, 'GET', expect.any(Object));
 

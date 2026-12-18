@@ -155,6 +155,25 @@ export function currentWriteGeneration(
 }
 
 /**
+ * How a response meets the cache: whether ETags are in use, where the cache
+ * is, and the identity the request carried, which keys the entry.
+ */
+export interface CacheContext {
+  useETag: boolean;
+  resolveCache: (client: ApiClient) => ICache | null;
+  requiresAuth?: boolean | undefined;
+  /** The Authorization header the request carried (see buildCacheKey). */
+  authorization?: string | undefined;
+}
+
+/** A cache write: the context plus what decides the entry's TTL and race. */
+export interface CacheWriteContext extends CacheContext {
+  templatePath?: string | undefined;
+  /** See currentWriteGeneration. */
+  sentAtWriteGeneration?: number | undefined;
+}
+
+/**
  * Cache a successful response, or invalidate cache for non-GET methods.
  * `sentAtWriteGeneration` (see currentWriteGeneration) skips storing a GET
  * response whose path a write invalidated while the request was in flight.
@@ -168,13 +187,12 @@ export function cacheResponse(
   endpoint: string,
   parsed: ParsedHeaders,
   data: unknown,
-  useETag: boolean,
-  resolveCache: (client: ApiClient) => ICache | null,
-  templatePath?: string,
-  requiresAuth: boolean = false,
-  sentAtWriteGeneration?: number,
-  authorization?: string,
+  context: CacheWriteContext,
 ): void {
+  const { useETag, resolveCache, templatePath, sentAtWriteGeneration } =
+    context;
+  const { authorization } = context;
+  const requiresAuth = context.requiresAuth ?? false;
   const cache = resolveCache(client);
   if (useETag && method === 'GET' && cache && parsed.etag) {
     const key = buildCacheKey(url, client, requiresAuth, authorization);

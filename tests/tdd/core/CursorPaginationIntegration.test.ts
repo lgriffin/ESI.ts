@@ -30,14 +30,12 @@ describe('Cursor Pagination Integration (handleRequest)', () => {
       },
     });
 
-    const result = await handleRequest(
-      client,
-      'corporations/123/projects',
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'corporations/123/projects',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(result.body).toEqual([{ id: 1 }, { id: 2 }]);
     expect(result.cursors).toBeDefined();
@@ -50,14 +48,12 @@ describe('Cursor Pagination Integration (handleRequest)', () => {
       headers: { 'x-pages': '1' },
     });
 
-    const result = await handleRequest(
-      client,
-      'alliances',
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'alliances',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(result.body).toEqual([1, 2, 3]);
     expect(result.cursors).toBeUndefined();
@@ -66,14 +62,12 @@ describe('Cursor Pagination Integration (handleRequest)', () => {
   it('should return data without cursors when no pagination headers present', async () => {
     fetchMock.mockResponseOnce(JSON.stringify({ server_version: '1.0' }));
 
-    const result = await handleRequest(
-      client,
-      'status',
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'status',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(result.body).toEqual({ server_version: '1.0' });
     expect(result.cursors).toBeUndefined();
@@ -87,14 +81,12 @@ describe('Cursor Pagination Integration (handleRequest)', () => {
       },
     });
 
-    const result = await handleRequest(
-      client,
-      'corporations/123/projects?after=cursor-1',
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'corporations/123/projects?after=cursor-1',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(fetchMock.mock.calls[0][0]).toBe(
       'https://esi.evetech.net/corporations/123/projects?after=cursor-1',
@@ -112,14 +104,12 @@ describe('Cursor Pagination Integration (handleRequest)', () => {
       },
     });
 
-    const result = await handleRequest(
-      client,
-      'corporations/123/projects',
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'corporations/123/projects',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(result.body).toEqual([{ id: 1 }, { id: 2 }]);
     expect(result.cursors!.after).toBe('next-cursor');
@@ -134,14 +124,12 @@ describe('Cursor Pagination Integration (handleRequest)', () => {
       },
     });
 
-    const result = await handleRequest(
-      client,
-      'corporations/123/projects',
-      'GET',
-      undefined,
-      false,
-      false,
-    );
+    const result = await handleRequest(client, {
+      endpoint: 'corporations/123/projects',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: false,
+    });
 
     expect(result.cursors!.before).toBeNull();
     expect(result.cursors!.after).toBe('after-only');

@@ -162,11 +162,12 @@ describe('AsyncPaginationIterator', () => {
     it('DES-08: by default walks a count above 1000 as far as page 1000 and warns', async () => {
       const logger = spyLogger();
       client.setLogger(logger);
-      mockHandleRequest.mockImplementation((_c, endpoint: string) =>
-        Promise.resolve({
-          headers: { 'x-pages': '1001' },
-          body: [Number(/page=(\d+)/.exec(endpoint)?.[1] ?? '1')],
-        }),
+      mockHandleRequest.mockImplementation(
+        (_c, { endpoint }: { endpoint: string }) =>
+          Promise.resolve({
+            headers: { 'x-pages': '1001' },
+            body: [Number(/page=(\d+)/.exec(endpoint)?.[1] ?? '1')],
+          }),
       );
 
       const pages: PageResult[] = [];
@@ -258,11 +259,12 @@ describe('AsyncPaginationIterator', () => {
     });
 
     it('DES-08: walks exactly 1000 reported pages', async () => {
-      mockHandleRequest.mockImplementation((_c, endpoint: string) =>
-        Promise.resolve({
-          headers: { 'x-pages': '1000' },
-          body: [Number(/page=(\d+)/.exec(endpoint)?.[1] ?? '1')],
-        }),
+      mockHandleRequest.mockImplementation(
+        (_c, { endpoint }: { endpoint: string }) =>
+          Promise.resolve({
+            headers: { 'x-pages': '1000' },
+            body: [Number(/page=(\d+)/.exec(endpoint)?.[1] ?? '1')],
+          }),
       );
 
       const items: unknown[] = [];
@@ -295,7 +297,7 @@ describe('AsyncPaginationIterator', () => {
       }
 
       expect(pages).toHaveLength(2);
-      const secondCallEndpoint = mockHandleRequest.mock.calls[1][1];
+      const secondCallEndpoint = mockHandleRequest.mock.calls[1][1].endpoint;
       expect(secondCallEndpoint).toContain('&page=2');
       expect(secondCallEndpoint).not.toContain('?page=2');
     });
@@ -368,16 +370,13 @@ describe('AsyncPaginationIterator', () => {
       }
 
       expect(pages).toHaveLength(1);
-      expect(mockHandleRequest).toHaveBeenCalledWith(
-        client,
-        'universe/names',
-        'POST',
-        requestBody,
-        true,
-        undefined,
-        undefined,
-        false,
-      );
+      expect(mockHandleRequest).toHaveBeenCalledWith(client, {
+        endpoint: 'universe/names',
+        method: 'POST',
+        body: requestBody,
+        requiresAuth: true,
+        emptyWhenNoContent: false,
+      });
     });
   });
 
@@ -426,13 +425,15 @@ describe('AsyncPaginationIterator', () => {
     it('DES-08: by default an empty-page warning reports the count page 1 reported, not the capped one', async () => {
       const logger = spyLogger();
       client.setLogger(logger);
-      mockHandleRequest.mockImplementation((_c, endpoint: string) => {
-        const page = Number(/page=(\d+)/.exec(endpoint)?.[1] ?? '1');
-        return Promise.resolve({
-          headers: { 'x-pages': '1001' },
-          body: page === 2 ? [] : [page],
-        });
-      });
+      mockHandleRequest.mockImplementation(
+        (_c, { endpoint }: { endpoint: string }) => {
+          const page = Number(/page=(\d+)/.exec(endpoint)?.[1] ?? '1');
+          return Promise.resolve({
+            headers: { 'x-pages': '1001' },
+            body: page === 2 ? [] : [page],
+          });
+        },
+      );
 
       const items = await fetchAllPages(client, 'alliances', 'GET');
 
@@ -459,11 +460,12 @@ describe('AsyncPaginationIterator', () => {
         '3': [],
         '4': [{ id: 4 }],
       };
-      mockHandleRequest.mockImplementation((_c, endpoint: string) =>
-        Promise.resolve({
-          headers: { 'x-pages': '4' },
-          body: bodies[/page=(\d+)/.exec(endpoint)?.[1] ?? '1'],
-        }),
+      mockHandleRequest.mockImplementation(
+        (_c, { endpoint }: { endpoint: string }) =>
+          Promise.resolve({
+            headers: { 'x-pages': '4' },
+            body: bodies[/page=(\d+)/.exec(endpoint)?.[1] ?? '1'],
+          }),
       );
 
       await expect(fetchAllPages(client, 'alliances', 'GET')).resolves.toEqual([
@@ -489,11 +491,12 @@ describe('AsyncPaginationIterator', () => {
     });
 
     it('DES-08: by default resolves with the first 1000 pages of a count above 1000', async () => {
-      mockHandleRequest.mockImplementation((_c, endpoint: string) =>
-        Promise.resolve({
-          headers: { 'x-pages': '100000000' },
-          body: [Number(/page=(\d+)/.exec(endpoint)?.[1] ?? '1')],
-        }),
+      mockHandleRequest.mockImplementation(
+        (_c, { endpoint }: { endpoint: string }) =>
+          Promise.resolve({
+            headers: { 'x-pages': '100000000' },
+            body: [Number(/page=(\d+)/.exec(endpoint)?.[1] ?? '1')],
+          }),
       );
 
       const items = await fetchAllPages(client, 'alliances', 'GET');
@@ -511,11 +514,12 @@ describe('AsyncPaginationIterator', () => {
         '3': [],
         '4': [{ id: 4 }],
       };
-      mockHandleRequest.mockImplementation((_c, endpoint: string) =>
-        Promise.resolve({
-          headers: { 'x-pages': '4' },
-          body: bodies[/page=(\d+)/.exec(endpoint)?.[1] ?? '1'],
-        }),
+      mockHandleRequest.mockImplementation(
+        (_c, { endpoint }: { endpoint: string }) =>
+          Promise.resolve({
+            headers: { 'x-pages': '4' },
+            body: bodies[/page=(\d+)/.exec(endpoint)?.[1] ?? '1'],
+          }),
       );
 
       const error = await fetchAllPages(client, 'alliances', 'GET').then(
@@ -571,20 +575,22 @@ describe('AsyncPaginationIterator', () => {
       const callOrder: number[] = [];
       let inFlight = 0;
       let maxInFlight = 0;
-      mockHandleRequest.mockImplementation(async (_c, endpoint: string) => {
-        const pageMatch = endpoint.match(/page=(\d+)/);
-        const page = pageMatch ? parseInt(pageMatch[1], 10) : 1;
-        callOrder.push(page);
-        inFlight++;
-        maxInFlight = Math.max(maxInFlight, inFlight);
-        // Yield so the rest of the batch can start before this page settles.
-        await Promise.resolve();
-        inFlight--;
-        return {
-          headers: { 'x-pages': '5' },
-          body: [{ id: page }],
-        };
-      });
+      mockHandleRequest.mockImplementation(
+        async (_c, { endpoint }: { endpoint: string }) => {
+          const pageMatch = endpoint.match(/page=(\d+)/);
+          const page = pageMatch ? parseInt(pageMatch[1], 10) : 1;
+          callOrder.push(page);
+          inFlight++;
+          maxInFlight = Math.max(maxInFlight, inFlight);
+          // Yield so the rest of the batch can start before this page settles.
+          await Promise.resolve();
+          inFlight--;
+          return {
+            headers: { 'x-pages': '5' },
+            body: [{ id: page }],
+          };
+        },
+      );
 
       const result = await fetchAllPages<{ id: number }>(
         client,
@@ -640,7 +646,7 @@ describe('AsyncPaginationIterator', () => {
     };
 
     it('requests pages 2..N as ?page=N, without auth by default', async () => {
-      mockHandleRequest.mockImplementation(async (_c, endpoint) => ({
+      mockHandleRequest.mockImplementation(async (_c, { endpoint }) => ({
         headers: { 'x-pages': '3' },
         body: [{ id: endpoint }],
       }));
@@ -648,7 +654,9 @@ describe('AsyncPaginationIterator', () => {
       await fetchAllPages(client, 'alliances', 'GET');
 
       expect(
-        mockHandleRequest.mock.calls.map((c) => [c[1], c[4]]).sort(),
+        mockHandleRequest.mock.calls
+          .map((c) => [c[1].endpoint, c[1].requiresAuth])
+          .sort(),
       ).toEqual([
         ['alliances', false],
         ['alliances?page=2', false],
@@ -664,16 +672,12 @@ describe('AsyncPaginationIterator', () => {
 
       await collect(fetchPages(client, 'alliances', 'GET'));
 
-      expect(mockHandleRequest).toHaveBeenCalledWith(
-        client,
-        'alliances',
-        'GET',
-        undefined,
-        false,
-        undefined,
-        undefined,
-        false,
-      );
+      expect(mockHandleRequest).toHaveBeenCalledWith(client, {
+        endpoint: 'alliances',
+        method: 'GET',
+        requiresAuth: false,
+        emptyWhenNoContent: false,
+      });
     });
 
     it('treats an undefined body as no items', async () => {

@@ -287,7 +287,17 @@ export class RateLimiter implements IRateLimiter {
       requestHeaders,
       responseGroup,
     );
+    this.updateBucket(bucket, headers, statusCode, now);
+    this.updateErrorLimit(this.resolveErrorLimit(requestHeaders), headers, now);
+  }
 
+  /** The group's token bucket and any block from a response's headers. */
+  private updateBucket(
+    bucket: GroupBucket,
+    headers: Record<string, string>,
+    statusCode: number,
+    now: number,
+  ): void {
     if ('x-ratelimit-remaining' in headers) {
       bucket.remaining = Number.parseInt(headers['x-ratelimit-remaining'], 10);
     }
@@ -304,13 +314,20 @@ export class RateLimiter implements IRateLimiter {
       if (until !== undefined) bucket.blockedUntil = until;
     }
 
-    if (statusCode === 420 || statusCode === 429) {
-      if (bucket.blockedUntil <= now) {
-        bucket.blockedUntil = now + 60_000;
-      }
+    if (
+      (statusCode === 420 || statusCode === 429) &&
+      bucket.blockedUntil <= now
+    ) {
+      bucket.blockedUntil = now + 60_000;
     }
+  }
 
-    const errorLimit = this.resolveErrorLimit(requestHeaders);
+  /** The legacy error-limit budget from a response's headers. */
+  private updateErrorLimit(
+    errorLimit: ErrorLimitState,
+    headers: Record<string, string>,
+    now: number,
+  ): void {
     const reportedRemain =
       'x-esi-error-limit-remain' in headers
         ? Number.parseInt(headers['x-esi-error-limit-remain'], 10)
@@ -353,9 +370,22 @@ export class RateLimiter implements IRateLimiter {
     if (this.isTestMode) return;
 
     this.cleanupStaleUsers();
+    await this.waitOutGroupBlock(templatePath, method, requestHeaders);
+    await this.waitOnErrorLimit(this.resolveErrorLimit(requestHeaders));
+    await this.decelerate(this.getBucket(templatePath, method, requestHeaders));
+    await this.enforceMinDelay();
+  }
 
-    // Re-check after sleeping on a block so a concurrent response that
-    // re-blocked the group is respected (bounded to avoid infinite waits).
+  /**
+   * Wait while the request's group is blocked by a 420/429. Re-checks after
+   * each sleep so a concurrent response that re-blocked the group is
+   * respected, bounded to avoid infinite waits.
+   */
+  private async waitOutGroupBlock(
+    templatePath?: string,
+    method?: string,
+    requestHeaders?: Record<string, string>,
+  ): Promise<void> {
     let stillBlockedBucket: GroupBucket | undefined;
     for (let i = 0; i < 10; i++) {
       const bucket = this.getBucket(templatePath, method, requestHeaders);
@@ -393,8 +423,10 @@ export class RateLimiter implements IRateLimiter {
         `Rate limit group '${stillBlockedBucket.group}' still blocked for ${Math.ceil(waitTime / 1000)}s`,
       );
     }
+  }
 
-    const errorLimit = this.resolveErrorLimit(requestHeaders);
+  /** Slow down when the legacy error budget is low; wait it out when spent. */
+  private async waitOnErrorLimit(errorLimit: ErrorLimitState): Promise<void> {
     if (errorLimit.remain <= 10 && errorLimit.remain > 0) {
       const resetMs = errorLimit.reset * 1000;
       const delay = Math.min(resetMs, 5000);
@@ -415,27 +447,26 @@ export class RateLimiter implements IRateLimiter {
       );
       await this.wait(waitTime);
     }
+  }
 
-    const bucket = this.getBucket(templatePath, method, requestHeaders);
-    if (bucket.remaining >= 0 && bucket.limit > 0) {
-      const ratio = bucket.remaining / bucket.limit;
+  /** Wait 1s on an empty bucket; add a delay as it nears empty. */
+  private async decelerate(bucket: GroupBucket): Promise<void> {
+    if (bucket.remaining < 0 || bucket.limit <= 0) return;
+    const ratio = bucket.remaining / bucket.limit;
 
-      if (bucket.remaining <= 0) {
-        logWarn(
-          this.client,
-          `[ESI Rate Limit] Group '${bucket.group}' token bucket empty, waiting 1s`,
-          { group: bucket.group },
-        );
-        await this.wait(1000);
-      } else if (ratio <= this.decelerationThreshold) {
-        const extraDelay = Math.ceil(
-          (1 - ratio / this.decelerationThreshold) * 1000,
-        );
-        await this.wait(extraDelay);
-      }
+    if (bucket.remaining <= 0) {
+      logWarn(
+        this.client,
+        `[ESI Rate Limit] Group '${bucket.group}' token bucket empty, waiting 1s`,
+        { group: bucket.group },
+      );
+      await this.wait(1000);
+    } else if (ratio <= this.decelerationThreshold) {
+      const extraDelay = Math.ceil(
+        (1 - ratio / this.decelerationThreshold) * 1000,
+      );
+      await this.wait(extraDelay);
     }
-
-    await this.enforceMinDelay();
   }
 
   /**

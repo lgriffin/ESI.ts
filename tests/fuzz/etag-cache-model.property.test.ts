@@ -649,18 +649,8 @@ describeProperty<Subject>({
             cacheResponse: (
               ...args: Parameters<typeof actual.cacheResponse>
             ) => {
-              const [
-                client,
-                url,
-                ,
-                ,
-                parsed,
-                ,
-                ,
-                resolveCache,
-                ,
-                requiresAuth,
-              ] = args;
+              const [client, url, , , parsed, , context] = args;
+              const { resolveCache, requiresAuth } = context;
               if (!parsed.etag)
                 resolveCache(client)?.delete(
                   buildCacheKey(url, client, requiresAuth),

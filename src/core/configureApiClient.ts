@@ -54,6 +54,20 @@ export function configureApiClient(
 
   const deduplicator = installMiddleware(client, config);
 
+  applyRetry(client, config);
+  applyInterceptors(client, config);
+  applyPipelineOptions(client, config);
+
+  return { deduplicator };
+}
+
+/**
+ * Retry settings and an optional replacement retry strategy.
+ */
+function applyRetry(
+  client: ApiClient,
+  config: EsiClientConfig | undefined,
+): void {
   // Retry config — default to 3 retries with exponential backoff so that
   // transient ESI failures (502/503/504) are handled automatically.
   // Settings that leave out maxRetries keep the default count (or
@@ -78,7 +92,13 @@ export function configureApiClient(
   if (config?.retryStrategy) {
     client.setRetryStrategy(config.retryStrategy);
   }
+}
 
+/** Request and response interceptors, in the order the config lists them. */
+function applyInterceptors(
+  client: ApiClient,
+  config: EsiClientConfig | undefined,
+): void {
   // Interceptors
   if (config?.requestInterceptors) {
     for (const interceptor of config.requestInterceptors) {
@@ -90,10 +110,6 @@ export function configureApiClient(
       client.addResponseInterceptor(interceptor);
     }
   }
-
-  applyPipelineOptions(client, config);
-
-  return { deduplicator };
 }
 
 /**

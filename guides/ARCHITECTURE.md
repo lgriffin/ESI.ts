@@ -1089,7 +1089,7 @@ sequenceDiagram
         end
     end
 
-    CreateClient->>Handler: handleRequest(path, method, ...)
+    CreateClient->>Handler: handleRequest(client, request)
     Handler->>ESI: HTTP GET /alliances/{id}/
     ESI-->>Handler: JSON response
     Handler-->>CreateClient: { headers, body } (after response interceptors)

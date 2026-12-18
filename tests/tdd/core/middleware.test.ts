@@ -318,7 +318,7 @@ describe('Middleware', () => {
 
       fetchMock.mockResponseOnce(JSON.stringify({ status: 'ok' }));
 
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
 
       const requestHeaders = fetchMock.mock.calls[0]?.[1]?.headers as Record<
         string,
@@ -337,7 +337,10 @@ describe('Middleware', () => {
 
       fetchMock.mockResponseOnce(JSON.stringify({ status: 'ok' }));
 
-      const result = await handleRequest(client, 'v1/status/', 'GET');
+      const result = await handleRequest(client, {
+        endpoint: 'v1/status/',
+        method: 'GET',
+      });
 
       expect((result.body as Record<string, unknown>).injected).toBe(true);
       expect((result.body as Record<string, unknown>).status).toBe('ok');
@@ -361,7 +364,7 @@ describe('Middleware', () => {
           return JSON.stringify({});
         });
 
-        await handleRequest(client, 'v1/status/', 'GET');
+        await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
       } finally {
         jest.useRealTimers();
       }
@@ -383,7 +386,7 @@ describe('Middleware', () => {
         status: 200,
       });
 
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
 
       expect(capturedStatus).toBe(200);
     });
@@ -402,7 +405,10 @@ describe('Middleware', () => {
         status: 201,
       });
 
-      await handleRequest(client, 'v1/characters/1/mail/', 'POST');
+      await handleRequest(client, {
+        endpoint: 'v1/characters/1/mail/',
+        method: 'POST',
+      });
 
       expect(capturedStatus).toBe(201);
     });
@@ -416,7 +422,7 @@ describe('Middleware', () => {
       }));
 
       fetchMock.mockResponseOnce(JSON.stringify({}));
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
 
       let headers = fetchMock.mock.calls[0]?.[1]?.headers as Record<
         string,
@@ -426,7 +432,7 @@ describe('Middleware', () => {
 
       remove();
       fetchMock.mockResponseOnce(JSON.stringify({}));
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
 
       headers = fetchMock.mock.calls[1]?.[1]?.headers as Record<string, string>;
       expect(headers['X-Custom']).toBeUndefined();

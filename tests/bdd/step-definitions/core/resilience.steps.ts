@@ -369,12 +369,9 @@ function projectWalk() {
       }));
       return CursorPaginationHandler.fetchAll(
         api,
-        CURSOR_PROJECTS_PATH,
-        'GET',
-        true,
+        { endpoint: CURSOR_PROJECTS_PATH, method: 'GET', requiresAuth: true },
         firstPage,
         { before: null, after: 'cursor-1' },
-        undefined,
         { maxPages },
       );
     },
@@ -2152,9 +2149,7 @@ defineFeature(feature, (test) => {
         outcome = await settle(
           CursorPaginationHandler.fetchAll(
             api,
-            projectsPath,
-            'GET',
-            true,
+            { endpoint: projectsPath, method: 'GET', requiresAuth: true },
             firstPage,
             { before: null, after: 'cursor-1' },
           ),

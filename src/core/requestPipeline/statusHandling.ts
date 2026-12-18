@@ -1,10 +1,13 @@
 import { ApiClient } from '../ApiClient';
 import { EsiError, toEsiError } from '../util/error';
 import { logInfo, logWarn, logError } from '../logger/clientLog';
-import { ICache } from '../cache/ICache';
 import { buildCacheKey } from '../cache/cacheKey';
 import { ParsedHeaders } from '../util/headersUtil';
-import { tryStaleCacheResponse, EsiHandlerResponse } from './cachePolicy';
+import {
+  tryStaleCacheResponse,
+  EsiHandlerResponse,
+  CacheContext,
+} from './cachePolicy';
 
 export const STATUS_MESSAGES: Record<number, string> = {
   201: 'Created',
@@ -72,11 +75,10 @@ export function handleEarlyStatus(
   status: number,
   url: string,
   parsed: ParsedHeaders,
-  useETag: boolean,
-  resolveCache: (client: ApiClient) => ICache | null,
-  requiresAuth: boolean = false,
-  authorization?: string,
+  context: CacheContext,
 ): EsiHandlerResponse | null {
+  const { useETag, resolveCache, authorization } = context;
+  const requiresAuth = context.requiresAuth ?? false;
   if (status === 201) {
     return { headers: parsed.raw, body: undefined, status: 201 };
   }
@@ -166,12 +168,11 @@ export function handleErrorResponse(
   response: Response,
   url: string,
   parsed: ParsedHeaders,
-  useETag: boolean,
-  resolveCache: (client: ApiClient) => ICache | null,
-  requiresAuth: boolean = false,
+  context: CacheContext,
   esiReason?: string,
-  authorization?: string,
 ): EsiHandlerResponse | never {
+  const { useETag, resolveCache, authorization } = context;
+  const requiresAuth = context.requiresAuth ?? false;
   const text = statusMessage(response);
   const errorMessage = esiReason ? `${text}: ${esiReason}` : text;
 
