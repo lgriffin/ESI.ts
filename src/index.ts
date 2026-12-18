@@ -47,7 +47,7 @@ export { KillmailsClient } from './clients/KillmailsClient';
 export { LocationClient } from './clients/LocationClient';
 export { LoyaltyClient } from './clients/LoyaltyClient';
 export { MailClient } from './clients/MailClient';
-export { MarketClient } from './clients/MarketClient';
+export { MarketClient, MarketOrdersOptions } from './clients/MarketClient';
 export { PiClient } from './clients/PiClient';
 export { RouteClient, RouteOptions } from './clients/RouteClient';
 export { SearchClient } from './clients/SearchClient';

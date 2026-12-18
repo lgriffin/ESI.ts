@@ -367,6 +367,7 @@
     "@cucumber/gherkin": "^43.0.0",
     "@cucumber/messages": "^35.0.0",
     "@microsoft/api-extractor": "^7.59.4",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@redocly/cli": "^2.62.1",
     "@size-limit/esbuild": "^14.2.0",
     "@size-limit/file": "^14.2.0",

@@ -14,6 +14,14 @@ import {
 } from '../types/api-responses';
 import { PageResult } from '../core/pagination/AsyncPaginationIterator';
 
+/** Narrows a regional order book request to one type, one side, or both. */
+export interface MarketOrdersOptions {
+  /** Only orders for this type. Omit for every type. */
+  typeId?: number | undefined;
+  /** Which side of the book: `buy`, `sell` or `all` (the default). */
+  orderType?: 'buy' | 'sell' | 'all' | undefined;
+}
+
 export class MarketClient extends BaseEsiClient<typeof marketEndpoints> {
   constructor(client: ApiClient) {
     super(client, marketEndpoints);
@@ -81,13 +89,24 @@ export class MarketClient extends BaseEsiClient<typeof marketEndpoints> {
   }
 
   /**
-   * Retrieves all active market orders in a region for all item types.
+   * Retrieves active market orders in a region: every type and both sides of
+   * the book by default, or one type and one side when `options` says so.
+   * ESI filters by `type_id` and `order_type` itself, so a narrow request
+   * fetches only the orders asked for.
    *
    * @param regionId - The ID of the region to fetch orders for
-   * @returns A list of all active market orders in the region
+   * @param options - The type and the side of the book to ask for
+   * @returns The first page of matching market orders in the region
    */
-  getMarketOrders(regionId: number): Promise<MarketOrder[]> {
-    return this.api.getMarketOrders(regionId, 'all');
+  getMarketOrders(
+    regionId: number,
+    options: MarketOrdersOptions = {},
+  ): Promise<MarketOrder[]> {
+    return this.api.getMarketOrders(
+      regionId,
+      options.orderType ?? 'all',
+      options.typeId,
+    );
   }
 
   /**
