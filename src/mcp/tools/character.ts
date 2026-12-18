@@ -6,7 +6,8 @@
  */
 import { z } from 'zod';
 import { pageArguments, pageOf } from '../paging';
-import { defineTool, ownerArgument, ownerId, signedIn } from './define';
+import { describeError } from '../results';
+import { defineTool, ownerSchema, ownerId, signedIn } from './define';
 
 /** Settles every promise, keeping each failure as text beside the values. */
 async function sections<T extends Record<string, Promise<unknown>>>(
@@ -28,14 +29,7 @@ async function sections<T extends Record<string, Promise<unknown>>>(
   const failed: Record<string, string> = Object.fromEntries(
     outcomes.flatMap(([name, outcome]) =>
       outcome?.status === 'rejected'
-        ? [
-            [
-              name,
-              outcome.reason instanceof Error
-                ? outcome.reason.message
-                : 'failed',
-            ],
-          ]
+        ? [[name, describeError(outcome.reason).message]]
         : [],
     ),
   );
@@ -73,7 +67,7 @@ const walletBalance = defineTool({
   description:
     "The signed-in character's ISK balance, or the balance of each of its corporation's seven wallet divisions.",
   access: 'character',
-  inputSchema: { owner: ownerArgument },
+  inputSchema: { owner: ownerSchema },
   async run({ owner }, context) {
     const me = signedIn(context);
     const ownerIdValue = await ownerId(owner, context);
@@ -94,7 +88,7 @@ const walletJournal = defineTool({
     'Recent wallet journal entries (bounties, market transactions, taxes, transfers), newest first, for the signed-in character or one corporation wallet division.',
   access: 'character',
   inputSchema: {
-    owner: ownerArgument,
+    owner: ownerSchema,
     division: z
       .number()
       .int()
@@ -149,6 +143,7 @@ const skills = defineTool({
     const queue = includeQueue
       ? await me.client.skills.getCharacterSkillQueue(me.characterId)
       : undefined;
+    const queueShown = queue?.slice(0, context.maxItems);
     return {
       totalSp: trained.total_sp,
       ...(trained.unallocated_sp === undefined
@@ -156,7 +151,9 @@ const skills = defineTool({
         : { unallocatedSp: trained.unallocated_sp }),
       skills: items,
       page,
-      ...(queue ? { queue } : {}),
+      ...(queue && queueShown
+        ? { queue: queueShown, queueLength: queue.length }
+        : {}),
     };
   },
 });
@@ -168,7 +165,7 @@ const assets = defineTool({
     'Items the signed-in character or its corporation owns, optionally only one type or only at one location. Every page of the asset list is read, then filtered, then paged for the agent.',
   access: 'character',
   inputSchema: {
-    owner: ownerArgument,
+    owner: ownerSchema,
     typeId: z
       .number()
       .int()
@@ -212,7 +209,7 @@ const myOrders = defineTool({
   description:
     'Open market orders the signed-in character or its corporation has placed.',
   access: 'character',
-  inputSchema: { owner: ownerArgument, ...pageArguments },
+  inputSchema: { owner: ownerSchema, ...pageArguments },
   async run({ owner, offset, limit }, context) {
     const me = signedIn(context);
     const ownerIdValue = await ownerId(owner, context);
@@ -231,7 +228,7 @@ const industryJobs = defineTool({
   description:
     'Manufacturing, research, copying, invention and reaction jobs of the signed-in character or its corporation.',
   access: 'character',
-  inputSchema: { owner: ownerArgument, ...pageArguments },
+  inputSchema: { owner: ownerSchema, ...pageArguments },
   async run({ owner, offset, limit }, context) {
     const me = signedIn(context);
     const ownerIdValue = await ownerId(owner, context);

@@ -191,13 +191,15 @@ const marketHistory = defineTool({
       .min(1)
       .max(400)
       .default(30)
-      .describe('How many of the most recent days to return.'),
+      .describe(
+        "How many of the most recent days to return; at most the server's item cap.",
+      ),
   },
-  async run({ regionId, typeId, days }, { client }) {
+  async run({ regionId, typeId, days }, { client, maxItems }) {
     const history = await client.market.getMarketHistory(regionId, typeId);
     const recent = [...history]
       .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, days);
+      .slice(0, Math.min(days, maxItems));
     return { history: recent, daysAvailable: history.length };
   },
 });

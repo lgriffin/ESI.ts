@@ -33,7 +33,7 @@ export function signedIn(context: EsiMcpToolContext): EsiMcpCharacter {
 }
 
 /** The `owner` argument of tools that read a character's or its corporation's data. */
-export const ownerArgument = z
+export const ownerSchema = z
   .enum(['character', 'corporation'])
   .default('character')
   .describe(

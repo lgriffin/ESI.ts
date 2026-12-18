@@ -106,8 +106,6 @@ export abstract class BaseEsiClient<T extends EndpointMap> {
     );
   }
 
-  // The omitted union stays inline: an alias would be a type the API report
-  // cannot name, since `this` keeps the views typed per subclass.
   /**
    * Every endpoint this client wraps: its name, HTTP method, ESI path,
    * whether it needs a token and which scopes, and the arguments its
@@ -119,6 +117,8 @@ export abstract class BaseEsiClient<T extends EndpointMap> {
     return describeEndpointMap(this._endpoints);
   }
 
+  // The omitted union stays inline: an alias would be a type the API report
+  // cannot name, since `this` keeps the views typed per subclass.
   withMetadata(): WithMetadata<
     // eslint-disable-next-line sonarjs/use-type-alias
     Omit<this, 'withMetadata' | 'withSafeMode' | 'diagnostics' | 'shutdown'>

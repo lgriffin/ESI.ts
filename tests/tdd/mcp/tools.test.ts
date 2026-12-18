@@ -4,7 +4,7 @@
  * BDD feature (features/mcp/0001-mcp-server.feature) runs the server whole
  * through the protocol and the pipeline; these cover every tool's own logic.
  */
-import { EsiConfigurationError } from '../../../src/errors';
+import { EsiConfigurationError, EsiError } from '../../../src/errors';
 import type { EsiClient } from '../../../src/index';
 import { allEsiMcpTools } from '../../../src/mcp';
 import type { EsiMcpToolContext } from '../../../src/mcp';
@@ -276,6 +276,15 @@ describe('public tools', () => {
     });
   });
 
+  it('esi_market_history returns no more days than the item cap', async () => {
+    const result = await run(
+      'esi_market_history',
+      { regionId: 10000002, typeId: 34, days: 30 },
+      { ...context, maxItems: 1 },
+    );
+    expect(result.history).toEqual([{ date: '2026-12-17' }]);
+  });
+
   it('esi_plan_route passes the preference and systems to avoid, and counts jumps', async () => {
     const result = await run(
       'esi_plan_route',
@@ -378,7 +387,24 @@ describe('character tools', () => {
   it('esi_my_character names a section that failed with a non-Error reason', async () => {
     fake.location!.getCharacterOnline!.mockRejectedValue('nope');
     const result = await run('esi_my_character', {}, context);
-    expect(result.unavailable).toEqual({ online: 'failed' });
+    expect(result.unavailable).toEqual({
+      online: 'The tool failed for a reason the library did not classify.',
+    });
+  });
+
+  it('esi_my_character redacts a token quoted by a failed section', async () => {
+    fake.location!.getCharacterOnline!.mockRejectedValue(
+      new EsiError(
+        401,
+        'Unauthorized: Bearer abcdefghijklmnopqrstuvwxyz012345',
+        'https://esi.evetech.net/characters/1/online',
+      ),
+    );
+    const result = await run('esi_my_character', {}, context);
+    expect(result.unavailable.online).toContain('[redacted]');
+    expect(JSON.stringify(result)).not.toContain(
+      'abcdefghijklmnopqrstuvwxyz012345',
+    );
   });
 
   it('esi_wallet_balance reads the corporation divisions for the corporation', async () => {
@@ -432,6 +458,21 @@ describe('character tools', () => {
       unallocatedSp: 1000,
       queue: [{ skill_id: 3 }],
     });
+  });
+
+  it('esi_skills holds the queue to the item cap and reports its length', async () => {
+    fake.skills!.getCharacterSkillQueue!.mockResolvedValue([
+      { skill_id: 3 },
+      { skill_id: 4 },
+      { skill_id: 5 },
+    ]);
+    const result = await run(
+      'esi_skills',
+      { includeQueue: true, offset: 0 },
+      { ...context, maxItems: 2 },
+    );
+    expect(result.queue).toEqual([{ skill_id: 3 }, { skill_id: 4 }]);
+    expect(result.queueLength).toBe(3);
   });
 
   it('esi_skills leaves out the queue and an absent unallocated pool', async () => {

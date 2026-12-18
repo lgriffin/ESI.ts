@@ -23,7 +23,6 @@ interface CatalogueEntry {
 
 type EndpointMethod = (...args: unknown[]) => Promise<{
   data: unknown;
-  meta?: { pages?: number };
 }>;
 
 /** The domain clients of an `EsiClient`, by getter name. */
@@ -216,12 +215,8 @@ const callEndpoint = defineTool({
         `${input.client}.${input.endpoint} cannot be called.`,
       );
     }
-    const first = await (method as EndpointMethod)(...args);
-    const pages = first.meta?.pages ?? 1;
-    const data =
-      pages > 1 && domain
-        ? await domain.fetchAllEndpoint(endpoint.name, args)
-        : first.data;
+    // withMetadata() already fetches every page ESI reports (X-Pages).
+    const { data } = await (method as EndpointMethod)(...args);
     const called = { client: entry.client, endpoint: endpoint.name };
     if (!Array.isArray(data)) return { ...called, data };
     const { items, page } = pageOf(
