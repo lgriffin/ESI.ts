@@ -96,7 +96,7 @@ export class MarketClient extends BaseEsiClient<typeof marketEndpoints> {
    *
    * @param regionId - The ID of the region to fetch orders for
    * @param options - The type and the side of the book to ask for
-   * @returns The first page of matching market orders in the region
+   * @returns Every matching market order in the region: the pipeline fetches each page ESI reports in `X-Pages`
    */
   getMarketOrders(
     regionId: number,
