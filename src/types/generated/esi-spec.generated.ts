@@ -1,7 +1,7 @@
 /* eslint-disable */
 // Auto-generated from ESI OpenAPI spec — do not edit manually
 // Compatibility date: 2026-08-18
-// Spec hash: bba69a690b59
+// Spec hash: 243694949c24
 // Total interfaces: 186
 
 // --- Access List ---
