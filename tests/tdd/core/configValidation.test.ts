@@ -360,32 +360,14 @@ describe('Config Validation', () => {
   });
 
   describe('Language Config', () => {
-    it('should construct with language de', () => {
-      const client = new EsiClient({
-        ...TEST_CONFIG,
-        language: 'de',
-      });
-      expect(client).toBeDefined();
-      client.shutdown();
-    });
-
-    it('should construct with language fr', () => {
-      const client = new EsiClient({
-        ...TEST_CONFIG,
-        language: 'fr',
-      });
-      expect(client).toBeDefined();
-      client.shutdown();
-    });
-
-    it('should construct with language en', () => {
-      const client = new EsiClient({
-        ...TEST_CONFIG,
-        language: 'en',
-      });
-      expect(client).toBeDefined();
-      client.shutdown();
-    });
+    it.each(['de', 'fr', 'en'] as const)(
+      'should construct with language %s',
+      (language) => {
+        const client = new EsiClient({ ...TEST_CONFIG, language });
+        expect(client).toBeDefined();
+        client.shutdown();
+      },
+    );
   });
 
   describe('Client Shutdown Idempotent', () => {

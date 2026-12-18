@@ -363,32 +363,23 @@
       "sonarjs/no-dead-store": 3
     },
     "tests/tdd/core/circuitBreaker.test.ts": {
-      "@typescript-eslint/no-unused-vars": 1,
-      "sonarjs/parameterized-tests": 1
+      "@typescript-eslint/no-unused-vars": 1
     },
     "tests/tdd/core/configValidation.test.ts": {
-      "@typescript-eslint/no-unused-vars": 1,
-      "sonarjs/parameterized-tests": 1
+      "@typescript-eslint/no-unused-vars": 1
     },
     "tests/tdd/core/esiScopes.test.ts": {
       "@typescript-eslint/no-unused-vars": 1,
-      "sonarjs/no-dead-store": 1,
-      "sonarjs/parameterized-tests": 1
+      "sonarjs/no-dead-store": 1
     },
     "tests/tdd/core/requestPipeline/cachePolicy.test.ts": {
       "@typescript-eslint/no-unused-vars": 1
-    },
-    "tests/tdd/core/utilFunctions.test.ts": {
-      "sonarjs/parameterized-tests": 1
     },
     "tests/tdd/helpers/InMemoryFetch.ts": {
       "sonarjs/no-nested-conditional": 1
     },
     "tests/tdd/mercenary/MercenaryClient.test.ts": {
       "@typescript-eslint/no-unused-vars": 1
-    },
-    "tests/tdd/schemas/common-schemas.test.ts": {
-      "sonarjs/parameterized-tests": 1
     },
     "tests/tdd/schemas/schemaRejection.test.ts": {
       "sonarjs/deprecation": 2

@@ -77,12 +77,19 @@ describe('sleep', () => {
 });
 
 describe('retryDelay', () => {
-  it('returns base delay at attempt 0 with no jitter', () => {
-    jest.spyOn(Math, 'random').mockReturnValue(0.5);
-    const delay = retryDelay(0, 1000, 30000);
-    expect(delay).toBe(1000);
-    jest.spyOn(Math, 'random').mockRestore();
-  });
+  it.each([
+    [1000, 0.5, 'no jitter'],
+    [750, 0, 'minimum jitter'],
+    [1250, 1, 'maximum jitter'],
+  ])(
+    'returns %d at attempt 0 with Math.random() = %d (%s)',
+    (expected, random) => {
+      jest.spyOn(Math, 'random').mockReturnValue(random);
+      const delay = retryDelay(0, 1000, 30000);
+      expect(delay).toBe(expected);
+      jest.spyOn(Math, 'random').mockRestore();
+    },
+  );
 
   it('doubles per attempt (exponential)', () => {
     jest.spyOn(Math, 'random').mockReturnValue(0.5);
@@ -91,20 +98,6 @@ describe('retryDelay', () => {
     const d2 = retryDelay(2, 1000, 100000);
     expect(d1).toBe(d0 * 2);
     expect(d2).toBe(d0 * 4);
-    jest.spyOn(Math, 'random').mockRestore();
-  });
-
-  it('applies minimum jitter when Math.random returns 0', () => {
-    jest.spyOn(Math, 'random').mockReturnValue(0);
-    const delay = retryDelay(0, 1000, 30000);
-    expect(delay).toBe(750);
-    jest.spyOn(Math, 'random').mockRestore();
-  });
-
-  it('applies maximum jitter when Math.random returns 1', () => {
-    jest.spyOn(Math, 'random').mockReturnValue(1);
-    const delay = retryDelay(0, 1000, 30000);
-    expect(delay).toBe(1250);
     jest.spyOn(Math, 'random').mockRestore();
   });
 
