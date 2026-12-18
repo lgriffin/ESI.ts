@@ -84,7 +84,7 @@ describe('Timeout in request handler', () => {
     );
 
     try {
-      await handleRequest(client, 'v1/status/', 'GET');
+      await handleRequest(client, { endpoint: 'v1/status/', method: 'GET' });
       fail('Should have thrown');
     } catch (e) {
       expect(e).toBeInstanceOf(TimeoutError);
@@ -102,16 +102,13 @@ describe('Timeout in request handler', () => {
     );
 
     try {
-      await handleRequest(
-        client,
-        'v1/status/',
-        'GET',
-        undefined,
-        false,
-        true,
-        undefined,
-        10,
-      );
+      await handleRequest(client, {
+        endpoint: 'v1/status/',
+        method: 'GET',
+        requiresAuth: false,
+        useETag: true,
+        requestTimeout: 10,
+      });
       fail('Should have thrown');
     } catch (e) {
       expect(e).toBeInstanceOf(TimeoutError);

@@ -32,12 +32,9 @@ describe('PaginationHandler branch coverage', () => {
 
     const result = await PaginationHandler.fetchRemainingPages(
       noRlClient,
-      'alliances',
-      'GET',
-      false,
+      { endpoint: 'alliances', method: 'GET', requiresAuth: false },
       [{ id: 1 }],
       2,
-      undefined,
       {},
       pageFetch,
     );
@@ -50,15 +47,16 @@ describe('PaginationHandler branch coverage', () => {
 
     const result = await PaginationHandler.fetchRemainingPages(
       client,
-      'alliances',
-      'GET',
-      false,
+      {
+        endpoint: 'alliances',
+        method: 'GET',
+        requiresAuth: false,
+        templatePath: 'alliances/',
+      },
       [{ id: 1 }],
       2,
-      undefined,
       {},
       pageFetch,
-      'alliances/',
     );
 
     expect(result).toEqual([{ id: 1 }, { id: 2 }]);
@@ -70,12 +68,9 @@ describe('PaginationHandler branch coverage', () => {
     await expect(
       PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         [{ id: 1 }],
         2,
-        undefined,
         {},
         pageFetch,
       ),
@@ -95,12 +90,9 @@ describe('PaginationHandler branch coverage', () => {
 
     const result = await PaginationHandler.fetchRemainingPages(
       client,
-      'alliances',
-      'GET',
-      false,
+      { endpoint: 'alliances', method: 'GET', requiresAuth: false },
       [{ id: 1 }],
       3,
-      undefined,
       {},
       pageFetch,
     );
@@ -115,12 +107,9 @@ describe('PaginationHandler branch coverage', () => {
     await expect(
       PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         [{ id: 1 }],
         3,
-        undefined,
         {},
         pageFetch,
       ),
@@ -224,12 +213,9 @@ describe('CursorPaginationHandler branch coverage', () => {
 
     const result = await CursorPaginationHandler.fetchAll(
       client,
-      'corps/123/projects',
-      'GET',
-      false,
+      { endpoint: 'corps/123/projects', method: 'GET', requiresAuth: false },
       [{ id: 1 }],
       { before: null, after: 'c1' },
-      undefined,
       {},
       mockPageFetch,
     );
@@ -253,12 +239,9 @@ describe('CursorPaginationHandler branch coverage', () => {
 
     const result = await CursorPaginationHandler.fetchAll(
       noRlClient,
-      'corps/123/projects',
-      'GET',
-      false,
+      { endpoint: 'corps/123/projects', method: 'GET', requiresAuth: false },
       [{ id: 1 }],
       { before: null, after: 'c1' },
-      undefined,
       {},
       pageFetch,
     );
@@ -310,16 +293,10 @@ describe('handleOffsetPagination branch coverage', () => {
     await expect(
       handleOffsetPagination(
         client,
-        'alliances',
-        'GET',
-        false,
-        parsed,
-        [{ id: 1 }],
-        undefined,
-        'https://esi.evetech.net/alliances',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
+        { parsed, data: [{ id: 1 }], url: 'https://esi.evetech.net/alliances' },
         pageFetch,
-        () => null,
+        { useETag: false, resolveCache: () => null },
       ),
     ).rejects.toThrow('Pagination incomplete');
   });

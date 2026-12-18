@@ -54,6 +54,15 @@ function pageFailure(
   );
 }
 
+/** The request a page walk repeats, one page at a time. */
+export interface PageRequest {
+  endpoint: string;
+  method: string;
+  requiresAuth: boolean;
+  body?: unknown;
+  templatePath?: string | undefined;
+}
+
 export class PaginationHandler {
   /**
    * Fetch remaining pages (2..totalPages) and combine with first page data.
@@ -70,16 +79,13 @@ export class PaginationHandler {
    */
   static async fetchRemainingPages(
     client: ApiClient,
-    endpoint: string,
-    method: string,
-    requiresAuth: boolean,
+    request: PageRequest,
     firstPageData: unknown[],
     totalPages: number,
-    body: unknown,
     options: PaginationOptions,
     pageFetch: PageFetcher,
-    templatePath?: string,
   ): Promise<unknown[]> {
+    const { endpoint, method, requiresAuth, templatePath } = request;
     const maxPages = Math.min(options.maxPages ?? MAX_PAGES, MAX_PAGES);
     const rateLimiter = client.getRateLimiter();
     const allData: unknown[] = [...firstPageData];

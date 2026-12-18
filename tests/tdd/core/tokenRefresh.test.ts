@@ -128,13 +128,11 @@ describe('Token Refresh', () => {
         .mockResponseOnce('', { status: 401 })
         .mockResponseOnce(JSON.stringify({ character_id: 123 }));
 
-      const result = await handleRequest(
-        client,
-        'latest/characters/123/',
-        'GET',
-        undefined,
-        true,
-      );
+      const result = await handleRequest(client, {
+        endpoint: 'latest/characters/123/',
+        method: 'GET',
+        requiresAuth: true,
+      });
 
       expect(result.body).toEqual({ character_id: 123 });
       expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -157,7 +155,11 @@ describe('Token Refresh', () => {
       fetchMock.mockResponseOnce('', { status: 401 });
 
       await expect(
-        handleRequest(client, 'latest/characters/123/', 'GET', undefined, true),
+        handleRequest(client, {
+          endpoint: 'latest/characters/123/',
+          method: 'GET',
+          requiresAuth: true,
+        }),
       ).rejects.toThrow(EsiError);
 
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -171,7 +173,11 @@ describe('Token Refresh', () => {
       fetchMock.mockResponseOnce('', { status: 401 });
 
       await expect(
-        handleRequest(client, 'latest/status/', 'GET', undefined, false),
+        handleRequest(client, {
+          endpoint: 'latest/status/',
+          method: 'GET',
+          requiresAuth: false,
+        }),
       ).rejects.toThrow(EsiError);
 
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -191,7 +197,11 @@ describe('Token Refresh', () => {
       fetchMock.mockResponseOnce('', { status: 401 });
 
       await expect(
-        handleRequest(client, 'latest/characters/123/', 'GET', undefined, true),
+        handleRequest(client, {
+          endpoint: 'latest/characters/123/',
+          method: 'GET',
+          requiresAuth: true,
+        }),
       ).rejects.toThrow('Token refresh failed: Refresh token expired');
 
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -211,7 +221,11 @@ describe('Token Refresh', () => {
         .mockResponseOnce('', { status: 401 });
 
       await expect(
-        handleRequest(client, 'latest/characters/123/', 'GET', undefined, true),
+        handleRequest(client, {
+          endpoint: 'latest/characters/123/',
+          method: 'GET',
+          requiresAuth: true,
+        }),
       ).rejects.toThrow(EsiError);
 
       expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -229,7 +243,11 @@ describe('Token Refresh', () => {
       fetchMock.mockResponseOnce('', { status: 403 });
 
       await expect(
-        handleRequest(client, 'latest/characters/123/', 'GET', undefined, true),
+        handleRequest(client, {
+          endpoint: 'latest/characters/123/',
+          method: 'GET',
+          requiresAuth: true,
+        }),
       ).rejects.toThrow(EsiError);
 
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -249,13 +267,11 @@ describe('Token Refresh', () => {
         .mockResponseOnce('', { status: 401 });
 
       try {
-        await handleRequest(
-          client,
-          'latest/characters/123/',
-          'GET',
-          undefined,
-          true,
-        );
+        await handleRequest(client, {
+          endpoint: 'latest/characters/123/',
+          method: 'GET',
+          requiresAuth: true,
+        });
         fail('Should have thrown');
       } catch (error) {
         expect(error).toBeInstanceOf(EsiError);

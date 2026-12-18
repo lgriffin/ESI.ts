@@ -106,16 +106,14 @@ export async function fetchAllPages<T = unknown>(
   emptyWhenNoContent: boolean = false,
 ): Promise<T[]> {
   const validate = client.getValidateResponse();
-  const firstResponse = await handleSinglePageRequest(
-    client,
+  const firstResponse = await handleSinglePageRequest(client, {
     endpoint,
     method,
     body,
     requiresAuth,
     templatePath,
-    undefined,
     emptyWhenNoContent,
-  );
+  });
 
   const firstBody = validatePageBody(
     firstResponse.body,
@@ -152,16 +150,14 @@ export async function fetchAllPages<T = unknown>(
           { page, totalPages },
         );
 
-        const response = await handleSinglePageRequest(
-          client,
-          pagedEndpoint,
+        const response = await handleSinglePageRequest(client, {
+          endpoint: pagedEndpoint,
           method,
           body,
           requiresAuth,
           templatePath,
-          undefined,
           emptyWhenNoContent,
-        );
+        });
 
         const pageBody = validatePageBody(
           response.body,
@@ -203,16 +199,14 @@ export async function* fetchPages<T = unknown>(
   emptyWhenNoContent: boolean = false,
 ): AsyncGenerator<PageResult<T>, void, undefined> {
   const validate = client.getValidateResponse();
-  const firstResponse = await handleSinglePageRequest(
-    client,
+  const firstResponse = await handleSinglePageRequest(client, {
     endpoint,
     method,
     body,
     requiresAuth,
     templatePath,
-    undefined,
     emptyWhenNoContent,
-  );
+  });
 
   const firstBody = validatePageBody(
     firstResponse.body,
@@ -244,16 +238,14 @@ export async function* fetchPages<T = unknown>(
       totalPages,
     });
 
-    const response = await handleSinglePageRequest(
-      client,
-      pagedEndpoint,
+    const response = await handleSinglePageRequest(client, {
+      endpoint: pagedEndpoint,
       method,
       body,
       requiresAuth,
       templatePath,
-      undefined,
       emptyWhenNoContent,
-    );
+    });
 
     const pageBody = validatePageBody(
       response.body,

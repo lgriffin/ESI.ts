@@ -247,7 +247,10 @@ describe('withMetadata()', () => {
         headers: standardHeaders({ etag: '"test-etag"' }),
       });
 
-      await handleRequest(apiClient, 'v1/test-endpoint/', 'GET');
+      await handleRequest(apiClient, {
+        endpoint: 'v1/test-endpoint/',
+        method: 'GET',
+      });
 
       fetchMock.mockResponseOnce(
         new Response(null, {
@@ -256,11 +259,10 @@ describe('withMetadata()', () => {
         }),
       );
 
-      const response = await handleRequest(
-        apiClient,
-        'v1/test-endpoint/',
-        'GET',
-      );
+      const response = await handleRequest(apiClient, {
+        endpoint: 'v1/test-endpoint/',
+        method: 'GET',
+      });
 
       expect(response.cacheHitType).toBe('etag-304');
       expect(response.fromCache).toBe(true);

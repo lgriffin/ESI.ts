@@ -31,18 +31,33 @@ import type { TextResponse } from './endpoints/EndpointDefinition';
 
 // --- Main request orchestration ---
 
+/**
+ * One call through the pipeline: the endpoint (path and query, after the base
+ * URL), its method and body, and the endpoint definition's flags.
+ */
+export interface RequestSpec {
+  endpoint: string;
+  method: string;
+  body?: unknown;
+  /** Default false. */
+  requiresAuth?: boolean | undefined;
+  /** Default true. */
+  useETag?: boolean | undefined;
+  templatePath?: string | undefined;
+  requestTimeout?: number | undefined;
+  textResponse?: TextResponse | undefined;
+  /** Default false. */
+  emptyWhenNoContent?: boolean | undefined;
+}
+
 const executeRequest = async (
   client: ApiClient,
-  endpoint: string,
-  method: string,
-  body?: unknown,
-  requiresAuth: boolean = false,
-  useETag: boolean = true,
-  requestTimeout?: number,
-  templatePath?: string,
-  textResponse?: TextResponse,
-  emptyWhenNoContent?: boolean,
+  request: RequestSpec,
 ): Promise<EsiHandlerResponse> => {
+  const { endpoint, method, body, requestTimeout, templatePath } = request;
+  const { textResponse, emptyWhenNoContent } = request;
+  const requiresAuth = request.requiresAuth ?? false;
+  const useETag = request.useETag ?? true;
   const startTime = nowOn(client.getClock());
   const finish = (r: EsiHandlerResponse) => {
     r.responseTimeMs = nowOn(client.getClock()) - startTime;
@@ -70,17 +85,17 @@ const executeRequest = async (
       );
     const { response, parsed, url, authorization } = await executeSingleFetch(
       client,
-      endpoint,
-      method,
-      body,
-      requiresAuth,
-      useETag,
-      resolveCache,
-      resolveRateLimiter,
-      resolveCircuitBreaker,
-      requestTimeout,
-      templatePath,
-      textResponse?.accept,
+      {
+        endpoint,
+        method,
+        body,
+        requiresAuth,
+        useETag,
+        requestTimeout,
+        templatePath,
+        accept: textResponse?.accept,
+      },
+      { resolveCache, resolveRateLimiter, resolveCircuitBreaker },
     );
 
     if (response.status === 201 || response.status === 204) {
@@ -119,18 +134,7 @@ const executeRequest = async (
       // flight (a write to its path evicted it, or it expired), so the 304 has
       // no body to stand for. The repeat finds no entry, sends no
       // If-None-Match and gets the current representation.
-      return await executeRequest(
-        client,
-        endpoint,
-        method,
-        body,
-        requiresAuth,
-        useETag,
-        requestTimeout,
-        templatePath,
-        textResponse,
-        emptyWhenNoContent,
-      );
+      return await executeRequest(client, request);
     }
 
     const earlyResult = handleEarlyStatus(
@@ -138,10 +142,7 @@ const executeRequest = async (
       response.status,
       url,
       parsed,
-      useETag,
-      resolveCache,
-      requiresAuth,
-      authorization,
+      { useETag, resolveCache, requiresAuth, authorization },
     );
     if (earlyResult) return finish(earlyResult);
 
@@ -151,11 +152,8 @@ const executeRequest = async (
         response,
         url,
         parsed,
-        useETag,
-        resolveCache,
-        requiresAuth,
+        { useETag, resolveCache, requiresAuth, authorization },
         await readEsiErrorReason(response),
-        authorization,
       );
       return finish(staleOrThrow);
     }
@@ -167,20 +165,14 @@ const executeRequest = async (
     // page is in. Caching page 1 here would let a retried call revalidate
     // against page 1 alone and resolve with it after a 304.
     if (parsed.xPages <= 1 || parsed.hasCursorPagination) {
-      cacheResponse(
-        client,
-        url,
-        method,
-        endpoint,
-        parsed,
-        data,
+      cacheResponse(client, url, method, endpoint, parsed, data, {
         useETag,
         resolveCache,
         templatePath,
         requiresAuth,
-        writeGeneration,
+        sentAtWriteGeneration: writeGeneration,
         authorization,
-      );
+      });
     }
 
     const cursorResult = handleCursorPagination(parsed, data);
@@ -191,17 +183,17 @@ const executeRequest = async (
       if (requiresAuth && client.getIdentity()) await client.prepareToken(true);
       const result = await fetchOnePage(
         client,
-        paginatedEndpoint,
-        method,
-        body,
-        requiresAuth,
-        false,
-        resolveCache,
-        resolveRateLimiter,
-        resolveCircuitBreaker,
-        requestTimeout,
-        templatePath,
-        emptyWhenNoContent,
+        {
+          endpoint: paginatedEndpoint,
+          method,
+          body,
+          requiresAuth,
+          useETag: false,
+          requestTimeout,
+          templatePath,
+          emptyWhenNoContent,
+        },
+        { resolveCache, resolveRateLimiter, resolveCircuitBreaker },
       );
       return Array.isArray(result.data)
         ? (result.data as unknown[])
@@ -210,19 +202,15 @@ const executeRequest = async (
 
     const paginatedResult = await handleOffsetPagination(
       client,
-      endpoint,
-      method,
-      requiresAuth,
-      parsed,
-      data,
-      body,
-      url,
-      useETag,
+      { endpoint, method, requiresAuth, body, templatePath },
+      { parsed, data, url },
       pageFetch,
-      resolveCache,
-      templatePath,
-      writeGeneration,
-      authorization,
+      {
+        useETag,
+        resolveCache,
+        sentAtWriteGeneration: writeGeneration,
+        authorization,
+      },
     );
     return finish(paginatedResult);
   } catch (error: unknown) {
@@ -232,31 +220,28 @@ const executeRequest = async (
 
 export const handleSinglePageRequest = async (
   client: ApiClient,
-  endpoint: string,
-  method: string,
-  body?: unknown,
-  requiresAuth: boolean = false,
-  templatePath?: string,
-  requestTimeout?: number,
-  emptyWhenNoContent: boolean = false,
+  request: Omit<RequestSpec, 'useETag' | 'textResponse'>,
 ): Promise<EsiHandlerResponse> => {
+  const { endpoint, method, body, templatePath, requestTimeout } = request;
+  const requiresAuth = request.requiresAuth ?? false;
+  const emptyWhenNoContent = request.emptyWhenNoContent ?? false;
   if (requiresAuth && client.getIdentity()) await client.prepareToken(true);
   // No If-None-Match: this path keeps no cache of its own, so a 304 would
   // leave it with no body to return (#292).
   const doExecute = () =>
     fetchOnePage(
       client,
-      endpoint,
-      method,
-      body,
-      requiresAuth,
-      false,
-      resolveCache,
-      resolveRateLimiter,
-      resolveCircuitBreaker,
-      requestTimeout,
-      templatePath,
-      emptyWhenNoContent,
+      {
+        endpoint,
+        method,
+        body,
+        requiresAuth,
+        useETag: false,
+        requestTimeout,
+        templatePath,
+        emptyWhenNoContent,
+      },
+      { resolveCache, resolveRateLimiter, resolveCircuitBreaker },
     ).then(({ data, parsed }) => ({
       headers: parsed.raw,
       body: data,
@@ -277,16 +262,10 @@ export const handleSinglePageRequest = async (
 
 export const handleRequest = async (
   client: ApiClient,
-  endpoint: string,
-  method: string,
-  body?: unknown,
-  requiresAuth: boolean = false,
-  useETag: boolean = true,
-  templatePath?: string,
-  requestTimeout?: number,
-  textResponse?: TextResponse,
-  emptyWhenNoContent: boolean = false,
+  request: RequestSpec,
 ): Promise<EsiHandlerResponse> => {
+  const { endpoint, method, body, templatePath } = request;
+  const requiresAuth = request.requiresAuth ?? false;
   // Before the cache lookup: an identity view's cache key names its token.
   // Guarded, so a client with no identity starts its lookup on this tick.
   if (requiresAuth && client.getIdentity()) await client.prepareToken(true);
@@ -315,19 +294,7 @@ export const handleRequest = async (
   const specHit = specCacheHit();
   if (specHit) return specHit;
 
-  const doExecute = () =>
-    executeRequest(
-      client,
-      endpoint,
-      method,
-      body,
-      requiresAuth,
-      useETag,
-      requestTimeout,
-      templatePath,
-      textResponse,
-      emptyWhenNoContent,
-    );
+  const doExecute = () => executeRequest(client, request);
 
   const dedup = client.getDeduplicator();
   const canDedup = dedup && method === 'GET' && !body;

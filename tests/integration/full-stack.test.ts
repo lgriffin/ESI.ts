@@ -675,12 +675,22 @@ describe('Integration: DI Isolation', () => {
     fetchMock.mockResponseOnce(JSON.stringify({ a: 1 }), {
       headers: { ...standardHeaders(), etag: '"etag-a"' },
     });
-    await handleRequest(clientA, 'status', 'GET', undefined, false, true);
+    await handleRequest(clientA, {
+      endpoint: 'status',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: true,
+    });
 
     fetchMock.mockResponseOnce(JSON.stringify({ b: 2 }), {
       headers: { ...standardHeaders(), etag: '"etag-b"' },
     });
-    await handleRequest(clientB, 'status', 'GET', undefined, false, true);
+    await handleRequest(clientB, {
+      endpoint: 'status',
+      method: 'GET',
+      requiresAuth: false,
+      useETag: true,
+    });
 
     expect(cacheA.items.size).toBe(1);
     expect(cacheB.items.size).toBe(1);

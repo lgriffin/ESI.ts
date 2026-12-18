@@ -136,15 +136,14 @@ export function createClient<T extends EndpointMap>(
             }
           }
 
-          const response = await handleRequest(
-            apiClient,
-            path,
-            def.method,
+          const response = await handleRequest(apiClient, {
+            endpoint: path,
+            method: def.method,
             body,
-            def.requiresAuth,
-            true,
-            def.path,
-          );
+            requiresAuth: def.requiresAuth,
+            useETag: true,
+            templatePath: def.path,
+          });
           let responseBody = response.body;
           if (def.responseSchema && apiClient.getValidateResponse()) {
             const result = def.responseSchema.safeParse(responseBody);
@@ -185,18 +184,16 @@ export function createClient<T extends EndpointMap>(
           return cursorResult;
         }
 
-        const response = await handleRequest(
-          apiClient,
-          path,
-          def.method,
+        const response = await handleRequest(apiClient, {
+          endpoint: path,
+          method: def.method,
           body,
-          def.requiresAuth,
-          true,
-          def.path,
-          undefined,
-          def.textResponse,
-          def.emptyWhenNoContent,
-        );
+          requiresAuth: def.requiresAuth,
+          useETag: true,
+          templatePath: def.path,
+          textResponse: def.textResponse,
+          emptyWhenNoContent: def.emptyWhenNoContent,
+        });
         let responseBody = emptyListWhenNoContent(
           response.body,
           def.emptyWhenNoContent,

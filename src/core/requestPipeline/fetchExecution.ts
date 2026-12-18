@@ -27,6 +27,28 @@ export interface RawFetchResult {
   authorization?: string | undefined;
 }
 
+/** What one HTTP request asks for: the stages read it, none changes it. */
+export interface FetchRequest {
+  endpoint: string;
+  method: string;
+  body?: unknown;
+  requiresAuth: boolean;
+  useETag: boolean;
+  requestTimeout?: number | undefined;
+  templatePath?: string | undefined;
+  /** Accept header; `application/json` when absent. */
+  accept?: string | undefined;
+  /** Read a 200 with no content as an empty page (`fetchOnePage` only). */
+  emptyWhenNoContent?: boolean | undefined;
+}
+
+/** Where a request finds the client's cache, rate limiter and breaker. */
+export interface PipelineResolvers {
+  resolveCache: (client: ApiClient) => ICache | null;
+  resolveRateLimiter: (client: ApiClient) => IRateLimiter;
+  resolveCircuitBreaker: (client: ApiClient) => ICircuitBreaker | null;
+}
+
 export interface SingleFetchResult {
   data: unknown;
   parsed: ParsedHeaders;
@@ -114,32 +136,87 @@ async function bufferBody(response: Response): Promise<void> {
 }
 
 /**
+ * Send the request under the timeout, reading the whole body before the timer
+ * stops. A failure becomes a TimeoutError or an EsiNetworkError; an EsiError
+ * from the transport passes through.
+ */
+async function fetchWithTimeout(
+  client: ApiClient,
+  url: string,
+  options: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  options.signal = controller.signal;
+  try {
+    const response = await client.getFetch()(url, options);
+    // The timeout covers the body as well as the headers, and a body that
+    // fails to arrive is a network failure, not a malformed response.
+    await bufferBody(response);
+    return response;
+  } catch (err) {
+    // A transport that already speaks the SDK's error language (a test
+    // double refusing a request it has no answer for) is passed through:
+    // wrapping it as a network failure would rename it and retry it.
+    if (err instanceof EsiError) throw err;
+    if (isAbortError(err)) {
+      throw new TimeoutError(timeoutMs, url);
+    }
+    throw networkError(err, url);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** A 2xx or 304 to the bearer token the request carried accepts that token. */
+function noteTokenAccepted(
+  client: ApiClient,
+  response: Response,
+  req: { headers: Record<string, string> },
+): void {
+  if (!response.ok && response.status !== 304) return;
+  const sent = req.headers['Authorization'];
+  if (sent) markTokenAccepted(client, sent);
+}
+
+/** 5xx, 420 and 429 count against the circuit; any other status is a success. */
+function recordOutcome(
+  cb: ICircuitBreaker,
+  cbKey: string,
+  status: number,
+): void {
+  if (status >= 500 || status === 420 || status === 429) {
+    cb.recordFailure(cbKey, status);
+  } else {
+    cb.recordSuccess(cbKey);
+  }
+}
+
+/**
  * Execute a single HTTP fetch with rate limiting, circuit breaker, and timeout.
  */
 export async function executeSingleFetch(
   client: ApiClient,
-  endpoint: string,
-  method: string,
-  body: unknown,
-  requiresAuth: boolean,
-  useETag: boolean,
-  resolveCache: (client: ApiClient) => ICache | null,
-  resolveRateLimiter: (client: ApiClient) => IRateLimiter,
-  resolveCircuitBreaker: (client: ApiClient) => ICircuitBreaker | null,
-  requestTimeout?: number,
-  templatePath?: string,
-  accept?: string,
+  request: FetchRequest,
+  resolvers: PipelineResolvers,
 ): Promise<RawFetchResult> {
+  const {
+    endpoint,
+    method,
+    body,
+    requiresAuth,
+    useETag,
+    requestTimeout,
+    templatePath,
+    accept,
+  } = request;
+  const { resolveCache, resolveRateLimiter, resolveCircuitBreaker } = resolvers;
   const rawUrl = `${client.getLink()}/${endpoint}`;
   const builtHeaders = buildRequestHeaders(
     client,
-    rawUrl,
-    method,
-    requiresAuth,
-    useETag,
-    body,
+    { url: rawUrl, method, requiresAuth, useETag, body, accept },
     resolveCache,
-    accept,
   ) as Record<string, string>;
 
   const req = await applyRequestMiddleware(
@@ -179,42 +256,27 @@ export async function executeSingleFetch(
     const rateLimiter = resolveRateLimiter(client);
     await rateLimiter.checkRateLimit(templatePath, method, req.headers);
 
-    const timeoutMs = requestTimeout ?? client.getTimeout();
-    const controller = new AbortController();
-    const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
-    options.signal = controller.signal;
-
     let response: Response;
     try {
-      response = await client.getFetch()(url, options);
-      // The timeout covers the body as well as the headers, and a body that
-      // fails to arrive is a network failure, not a malformed response.
-      await bufferBody(response);
+      response = await fetchWithTimeout(
+        client,
+        url,
+        options,
+        requestTimeout ?? client.getTimeout(),
+      );
     } catch (err) {
-      clearTimeout(timer);
       if (cb) {
         cb.recordFailure(cbKey, 0);
         cbRecorded = true;
       }
-      // A transport that already speaks the SDK's error language (a test
-      // double refusing a request it has no answer for) is passed through:
-      // wrapping it as a network failure would rename it and retry it.
-      if (err instanceof EsiError) throw err;
-      if (isAbortError(err)) {
-        throw new TimeoutError(timeoutMs, url);
-      }
-      throw networkError(err, url);
+      throw err;
     }
-    clearTimeout(timer);
 
     const parsed = parseHeaders(response.headers);
 
     // A 2xx or 304 to a bearer token is ESI accepting it: from here the
     // character it names keys what this client serves without a request.
-    if (requiresAuth && (response.ok || response.status === 304)) {
-      const sent = req.headers['Authorization'];
-      if (sent) markTokenAccepted(client, sent);
-    }
+    if (requiresAuth) noteTokenAccepted(client, response, req);
 
     rateLimiter.updateFromResponse(
       parsed.raw,
@@ -225,15 +287,7 @@ export async function executeSingleFetch(
     );
 
     if (cb) {
-      if (
-        response.status >= 500 ||
-        response.status === 420 ||
-        response.status === 429
-      ) {
-        cb.recordFailure(cbKey, response.status);
-      } else {
-        cb.recordSuccess(cbKey);
-      }
+      recordOutcome(cb, cbKey, response.status);
       cbRecorded = true;
     }
 
@@ -288,30 +342,25 @@ export async function parseJsonBody(
  */
 export async function fetchOnePage(
   client: ApiClient,
-  endpoint: string,
-  method: string,
-  body: unknown,
-  requiresAuth: boolean,
-  useETag: boolean,
-  resolveCache: (client: ApiClient) => ICache | null,
-  resolveRateLimiter: (client: ApiClient) => IRateLimiter,
-  resolveCircuitBreaker: (client: ApiClient) => ICircuitBreaker | null,
-  requestTimeout?: number,
-  templatePath?: string,
-  emptyWhenNoContent: boolean = false,
+  request: FetchRequest,
+  resolvers: PipelineResolvers,
 ): Promise<SingleFetchResult> {
+  const { endpoint, method, body, requiresAuth, useETag } = request;
+  const { requestTimeout, templatePath } = request;
+  const emptyWhenNoContent = request.emptyWhenNoContent ?? false;
+  const { resolveCache, resolveRateLimiter, resolveCircuitBreaker } = resolvers;
   const { response, parsed, url } = await executeSingleFetch(
     client,
-    endpoint,
-    method,
-    body,
-    requiresAuth,
-    useETag,
-    resolveCache,
-    resolveRateLimiter,
-    resolveCircuitBreaker,
-    requestTimeout,
-    templatePath,
+    {
+      endpoint,
+      method,
+      body,
+      requiresAuth,
+      useETag,
+      requestTimeout,
+      templatePath,
+    },
+    { resolveCache, resolveRateLimiter, resolveCircuitBreaker },
   );
 
   if (!response.ok) {

@@ -23,12 +23,9 @@ describe('PaginationHandler', () => {
 
       const result = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         firstPageData,
         1,
-        undefined,
         {},
         pageFetch,
       );
@@ -43,12 +40,9 @@ describe('PaginationHandler', () => {
 
       const result = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         firstPageData,
         2,
-        undefined,
         {},
         pageFetch,
       );
@@ -67,12 +61,9 @@ describe('PaginationHandler', () => {
 
       const result = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         firstPageData,
         4,
-        undefined,
         {},
         pageFetch,
       );
@@ -89,12 +80,13 @@ describe('PaginationHandler', () => {
 
       await PaginationHandler.fetchRemainingPages(
         client,
-        'markets/10000002/orders?order_type=all',
-        'GET',
-        false,
+        {
+          endpoint: 'markets/10000002/orders?order_type=all',
+          method: 'GET',
+          requiresAuth: false,
+        },
         firstPageData,
         3,
-        undefined,
         {},
         pageFetch,
       );
@@ -112,12 +104,9 @@ describe('PaginationHandler', () => {
 
       const result = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         [{ id: 1 }],
         4,
-        undefined,
         {},
         pageFetch,
       );
@@ -132,12 +121,9 @@ describe('PaginationHandler', () => {
 
       const result = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         [{ id: 1 }],
         5,
-        undefined,
         { maxPages: 2 },
         pageFetch,
       );
@@ -149,12 +135,9 @@ describe('PaginationHandler', () => {
     it('DES-08: by default a maxPages of 1 returns page 1 without a request', async () => {
       const result = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         [{ id: 1 }],
         3,
-        undefined,
         { maxPages: 1 },
         pageFetch,
       );
@@ -170,12 +153,9 @@ describe('PaginationHandler', () => {
 
       const error = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         firstPageData,
         4,
-        undefined,
         { where: 'https://esi.evetech.net/alliances' },
         pageFetch,
       ).then(
@@ -202,12 +182,9 @@ describe('PaginationHandler', () => {
       await expect(
         PaginationHandler.fetchRemainingPages(
           client,
-          'alliances',
-          'GET',
-          false,
+          { endpoint: 'alliances', method: 'GET', requiresAuth: false },
           [{ id: 1 }],
           3,
-          undefined,
           {},
           pageFetch,
         ),
@@ -218,12 +195,9 @@ describe('PaginationHandler', () => {
       client.setIncompletePages('throw');
       const error = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         [{ id: 1 }],
         5,
-        undefined,
         { maxPages: 2 },
         pageFetch,
       ).then(
@@ -245,12 +219,9 @@ describe('PaginationHandler', () => {
       await expect(
         PaginationHandler.fetchRemainingPages(
           client,
-          'alliances',
-          'GET',
-          false,
+          { endpoint: 'alliances', method: 'GET', requiresAuth: false },
           [{ id: 1 }],
           1001,
-          undefined,
           { maxPages: 5000 },
           pageFetch,
         ),
@@ -263,12 +234,9 @@ describe('PaginationHandler', () => {
 
       const result = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         [{ id: 1 }],
         2,
-        undefined,
         { maxPages: 2 },
         pageFetch,
       );
@@ -285,12 +253,9 @@ describe('PaginationHandler', () => {
 
       const result = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         firstPageData,
         2,
-        undefined,
         {},
         pageFetch,
       );
@@ -307,12 +272,9 @@ describe('PaginationHandler', () => {
       await expect(
         PaginationHandler.fetchRemainingPages(
           client,
-          'alliances',
-          'GET',
-          false,
+          { endpoint: 'alliances', method: 'GET', requiresAuth: false },
           firstPageData,
           5,
-          undefined,
           {},
           pageFetch,
         ),
@@ -330,12 +292,9 @@ describe('PaginationHandler', () => {
 
       const result = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         firstPageData,
         3,
-        undefined,
         {},
         pageFetch,
       );
@@ -350,12 +309,14 @@ describe('PaginationHandler', () => {
 
       await PaginationHandler.fetchRemainingPages(
         client,
-        'universe/names',
-        'POST',
-        false,
+        {
+          endpoint: 'universe/names',
+          method: 'POST',
+          requiresAuth: false,
+          body,
+        },
         firstPageData,
         2,
-        body,
         {},
         pageFetch,
       );
@@ -372,12 +333,9 @@ describe('PaginationHandler', () => {
       await expect(
         PaginationHandler.fetchRemainingPages(
           client,
-          'alliances',
-          'GET',
-          false,
+          { endpoint: 'alliances', method: 'GET', requiresAuth: false },
           firstPageData,
           2,
-          undefined,
           {},
           pageFetch,
         ),
@@ -401,12 +359,9 @@ describe('PaginationHandler', () => {
 
       await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        false,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: false },
         firstPageData,
         2,
-        undefined,
         {},
         pageFetch,
       );
@@ -422,12 +377,9 @@ describe('PaginationHandler', () => {
 
       const result = await PaginationHandler.fetchRemainingPages(
         client,
-        'alliances',
-        'GET',
-        true,
+        { endpoint: 'alliances', method: 'GET', requiresAuth: true },
         firstPageData,
         2,
-        undefined,
         {},
         pageFetch,
       );
@@ -441,12 +393,9 @@ describe('PaginationHandler', () => {
     const fetchRemaining = (totalPages: number) =>
       PaginationHandler.fetchRemainingPages(
         client,
-        'x',
-        'GET',
-        false,
+        { endpoint: 'x', method: 'GET', requiresAuth: false },
         [{ id: 1 }],
         totalPages,
-        undefined,
         {},
         pageFetch,
       );
@@ -511,12 +460,9 @@ describe('PaginationHandler', () => {
       expect(
         await PaginationHandler.fetchRemainingPages(
           client,
-          'x',
-          'GET',
-          false,
+          { endpoint: 'x', method: 'GET', requiresAuth: false },
           [{ id: 1 }],
           5,
-          undefined,
           { maxPages: 2 },
           pageFetch,
         ),

@@ -25,11 +25,12 @@ describe('requestPipeline/cachePolicy write generation', () => {
       CONTACTS,
       PARSED,
       [{ contact_id: 2 }],
-      true,
-      resolveCache,
-      undefined,
-      false,
-      generation,
+      {
+        useETag: true,
+        resolveCache,
+        requiresAuth: false,
+        sentAtWriteGeneration: generation,
+      },
     );
 
   beforeEach(() => {

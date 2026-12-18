@@ -21,6 +21,7 @@ import { logInfo, logWarn, logError } from '../logger/clientLog';
 import { fetchOnePage } from '../requestPipeline/fetchExecution';
 import { incompleteWalk } from './incompleteWalk';
 import { MAX_PAGES } from './pageLimit';
+import type { PageRequest } from './PaginationHandler';
 import {
   resolveCache,
   resolveRateLimiter,
@@ -81,14 +82,14 @@ export class CursorPaginationHandler {
 
     const { data, parsed } = await fetchOnePage(
       client,
-      endpointWithCursor,
-      method,
-      body,
-      requiresAuth,
-      false, // useETag — cursor pagination doesn't use ETags
-      resolveCache,
-      resolveRateLimiter,
-      resolveCircuitBreaker,
+      {
+        endpoint: endpointWithCursor,
+        method,
+        body,
+        requiresAuth,
+        useETag: false,
+      },
+      { resolveCache, resolveRateLimiter, resolveCircuitBreaker },
     );
 
     const cursors: CursorTokens = {
@@ -122,15 +123,13 @@ export class CursorPaginationHandler {
    */
   static async fetchAll(
     client: ApiClient,
-    endpoint: string,
-    method: string,
-    requiresAuth: boolean,
+    request: Omit<PageRequest, 'templatePath'>,
     firstPageData: unknown[],
     firstCursors: CursorTokens,
-    body?: unknown,
     options: CursorPaginationOptions = {},
     pageFetch?: CursorPageFetcher,
   ): Promise<unknown[]> {
+    const { endpoint, method, requiresAuth, body } = request;
     const opts = { ...this.DEFAULT_OPTIONS, ...options };
     const rateLimiter = client.getRateLimiter();
     const allData: unknown[] = [...firstPageData];
