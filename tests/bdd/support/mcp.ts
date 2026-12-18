@@ -20,9 +20,11 @@ import type { World } from './world';
 export const PILOT_ID = 2112625428;
 /** The corporation the pilot belongs to. */
 export const PILOT_CORPORATION_ID = 98000001;
-/** The pilot's access token: an opaque value a step can look for in output. */
-export const PILOT_TOKEN =
-  'mcp-pilot-access-token-7f3a9c1e5b2d4f6a8c0e1a3b5d7f9a1c3e5b7d9f';
+/**
+ * The pilot's access token: a fake, low-entropy value a step can look for in
+ * output (a random-looking one trips secret scanners).
+ */
+export const PILOT_TOKEN = 'mcp-pilot-access-token-for-the-bdd-scenarios';
 
 /** An identity for the pilot that hands out {@link PILOT_TOKEN}. */
 export function pilotIdentity(): Identity {
