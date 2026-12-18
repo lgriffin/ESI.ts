@@ -15,42 +15,42 @@ export class ApiClientBuilder {
   private _timeout?: number | undefined;
   private _fetch?: FetchLike | undefined;
 
-  setClientId(clientId: string): this {
+  setClientId(clientId: string): ApiClientBuilder {
     this.clientId = clientId;
     return this;
   }
 
-  setLink(link: string): this {
+  setLink(link: string): ApiClientBuilder {
     this.link = link;
     return this;
   }
 
-  setAccessToken(accessToken?: string): this {
+  setAccessToken(accessToken?: string): ApiClientBuilder {
     this.accessToken = accessToken;
     return this;
   }
 
-  setRateLimiter(limiter: IRateLimiter): this {
+  setRateLimiter(limiter: IRateLimiter): ApiClientBuilder {
     this.rateLimiter = limiter;
     return this;
   }
 
-  setCache(cache: ICache): this {
+  setCache(cache: ICache): ApiClientBuilder {
     this.cache = cache;
     return this;
   }
 
-  setCircuitBreaker(cb: CircuitBreaker): this {
+  setCircuitBreaker(cb: CircuitBreaker): ApiClientBuilder {
     this.circuitBreaker = cb;
     return this;
   }
 
-  setTimeout(timeout: number): this {
+  setTimeout(timeout: number): ApiClientBuilder {
     this._timeout = timeout;
     return this;
   }
 
-  setFetch(fn: FetchLike): this {
+  setFetch(fn: FetchLike): ApiClientBuilder {
     this._fetch = fn;
     return this;
   }

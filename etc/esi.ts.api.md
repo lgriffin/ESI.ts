@@ -365,21 +365,21 @@ export class ApiClientBuilder {
     // (undocumented)
     build(): ApiClient;
     // (undocumented)
-    setAccessToken(accessToken?: string): this;
+    setAccessToken(accessToken?: string): ApiClientBuilder;
     // (undocumented)
-    setCache(cache: ICache): this;
+    setCache(cache: ICache): ApiClientBuilder;
     // (undocumented)
-    setCircuitBreaker(cb: CircuitBreaker): this;
+    setCircuitBreaker(cb: CircuitBreaker): ApiClientBuilder;
     // (undocumented)
-    setClientId(clientId: string): this;
+    setClientId(clientId: string): ApiClientBuilder;
     // (undocumented)
-    setFetch(fn: FetchLike): this;
+    setFetch(fn: FetchLike): ApiClientBuilder;
     // (undocumented)
-    setLink(link: string): this;
+    setLink(link: string): ApiClientBuilder;
     // (undocumented)
-    setRateLimiter(limiter: IRateLimiter): this;
+    setRateLimiter(limiter: IRateLimiter): ApiClientBuilder;
     // (undocumented)
-    setTimeout(timeout: number): this;
+    setTimeout(timeout: number): ApiClientBuilder;
 }
 
 // @public

@@ -88,9 +88,13 @@ export class CacheStoreCache implements ICache {
 
   /** Deletes the keys this adapter wrote under `pathSegment`. */
   private dropLocal(pathSegment: string): number {
+    // The keys present now: a store whose delete writes back through this
+    // adapter must not add keys to the walk.
+    const matching = Array.from(this.keys.keys()).filter((key) =>
+      key.includes(pathSegment),
+    );
     let count = 0;
-    for (const key of this.keys.keys()) {
-      if (!key.includes(pathSegment)) continue;
+    for (const key of matching) {
       this.keys.delete(key);
       if (this.store.delete(key)) count += 1;
     }
