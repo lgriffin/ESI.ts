@@ -427,6 +427,7 @@ describe('entryPointsOf', () => {
       './client',
       './sde',
       './sde/memory',
+      './mcp',
     ]);
   });
 

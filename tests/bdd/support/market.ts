@@ -65,6 +65,25 @@ export const marketFixtures = {
     }),
   ],
 
+  /** Two Tritanium sell orders in The Forge, as ESI filters them by type and side. */
+  tritaniumSellOrders: () =>
+    [
+      { order_id: 5000000011, price: 4.1, volume_remain: 750000 },
+      { order_id: 5000000012, price: 4.2, volume_remain: 125000 },
+    ].map((order) =>
+      TestDataFactory.createMarketOrder({
+        ...order,
+        type_id: TRITANIUM,
+        location_id: 60003760,
+        volume_total: 1000000,
+        min_volume: 1,
+        is_buy_order: false,
+        duration: 90,
+        issued: '2024-01-15T12:00:00Z',
+        range: 'region',
+      }),
+    ),
+
   /** Buy orders 1 and 3, sell orders 2 and 4, interleaved. */
   mixedOrderBook: () =>
     [

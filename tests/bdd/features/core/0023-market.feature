@@ -57,6 +57,25 @@ Feature: Market Management
       When the client analyzes the market orders
       Then the client shall distinguish between buy and sell orders
 
+  Rule: When the market orders of a region are requested for one type and one side of the book, the Market client shall send the type_id and order_type query parameters and return the orders ESI answers with.
+    The regional order book of a trade hub runs to hundreds of thousands of
+    orders over many pages, and a caller asking what Tritanium sells for in
+    The Forge wants one type's sell side, not the first page of everything.
+    ESI filters by type_id and order_type itself, so the client passes both
+    through rather than filtering a page it already fetched. A request with
+    neither keeps asking for every order on both sides, as before.
+
+    Scenario: Sell orders for one type are asked for by type and side
+      Given Tritanium sell orders in The Forge
+      When the client requests the sell orders for Tritanium in The Forge
+      Then the order book request shall carry type_id 34 and order_type "sell"
+      And the client shall return the Tritanium sell orders
+
+    Scenario: An order book request without a type asks for both sides of every type
+      Given a valid region ID
+      When the client requests market orders for the region
+      Then the order book request shall carry order_type "all" and no type_id
+
   # ── Daily history ───────────────────────────────────────────────────
 
   Rule: When the market history of a region and type is requested, the Market client shall return each daily record with its date, volume, order_count, lowest, highest, and average values in the order ESI supplies them.

@@ -466,6 +466,7 @@ export abstract class BaseEsiClient<T extends EndpointMap> {
     protected api: ClientMethods<T>;
     // (undocumented)
     protected _client: ApiClient;
+    describeEndpoints(): readonly EsiEndpointDescription[];
     get diagnostics(): EsiDiagnostics;
     // (undocumented)
     protected _endpoints: T;
@@ -5006,6 +5007,18 @@ export class EsiDiagnostics {
     updateCacheConfig(newConfig: Partial<ETagCacheConfig>): void;
 }
 
+// @public
+export interface EsiEndpointDescription {
+    readonly arguments: readonly string[];
+    readonly deprecated: boolean;
+    readonly hasBody: boolean;
+    readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+    readonly name: string;
+    readonly path: string;
+    readonly requiresAuth: boolean;
+    readonly scopes: readonly EsiScope[];
+}
+
 // @public (undocumented)
 export const esiEndpointScopes: Record<string, EsiScope[]>;
 
@@ -7626,7 +7639,7 @@ export class MarketClient extends BaseEsiClient<typeof marketEndpoints> {
     getMarketGroupInformation(marketGroupId: number): Promise<MarketGroup>;
     getMarketGroups(): Promise<number[]>;
     getMarketHistory(regionId: number, typeId: number): Promise<MarketHistory[]>;
-    getMarketOrders(regionId: number): Promise<MarketOrder[]>;
+    getMarketOrders(regionId: number, options?: MarketOrdersOptions): Promise<MarketOrder[]>;
     getMarketOrdersInStructure(structureId: number): Promise<StructureMarketOrder[]>;
     getMarketPrices(): Promise<MarketPrice[]>;
     getMarketTypes(regionId: number): Promise<number[]>;
@@ -7687,6 +7700,12 @@ const MarketOrderSchema: z.ZodObject<{
     issued: z.ZodString;
     range: z.ZodString;
 }, z.core.$loose>;
+
+// @public
+export interface MarketOrdersOptions {
+    orderType?: 'buy' | 'sell' | 'all' | undefined;
+    typeId?: number | undefined;
+}
 
 // @public (undocumented)
 export type MarketPrice = z.infer<typeof MarketPriceSchema>;

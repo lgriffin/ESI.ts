@@ -75,6 +75,14 @@ const budgets = {
     import: '20.7 kB', // measured 19649 B
     require: '22.5 kB', // measured 21391 B
   },
+  './mcp': {
+    // Measured when the MCP server was added (ARCH-15). It reaches the
+    // library through the root entry, so the measurement is the root's
+    // chunks plus the tool definitions and the endpoint catalogue tools; the MCP SDK and zod are
+    // external like every peer and dependency.
+    import: '294.1 kB', // measured 280009 B
+    require: '333.4 kB', // measured 317431 B
+  },
 };
 
 module.exports = sizeLimitChecks(manifest, budgets);

@@ -24,6 +24,7 @@ const ENTRIES = [
   'src/client/index.ts',
   'src/sde/index.ts',
   'src/sde/memory.ts',
+  'src/mcp/index.ts',
 ];
 
 type PinoSpy = jest.Mock<unknown, unknown[]>;
@@ -61,6 +62,14 @@ describe('import-time side effects (ARCH-06)', () => {
   it('importing the root entry constructs no pino logger', () => {
     const { pino, loaded } = withPinoSpy(() => requireSource('src/index.ts'));
     expect(Object.keys(loaded as object)).toContain('EsiClient');
+    expect(pino).not.toHaveBeenCalled();
+  });
+
+  it('ARCH-15: importing ./mcp builds no server and constructs no pino logger', () => {
+    const { pino, loaded } = withPinoSpy(() =>
+      requireSource('src/mcp/index.ts'),
+    );
+    expect(Object.keys(loaded as object)).toContain('createEsiMcpServer');
     expect(pino).not.toHaveBeenCalled();
   });
 

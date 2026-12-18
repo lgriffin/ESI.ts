@@ -44,6 +44,7 @@ export const GUIDE_SECTIONS: ReadonlyArray<{
       'guides/ERRORS.md',
       'guides/RUNTIME-VALIDATION.md',
       'guides/LOGGING.md',
+      'guides/MCP.md',
     ],
   },
   {

@@ -7,6 +7,10 @@ import {
 import { EndpointMap } from '../core/endpoints/EndpointDefinition';
 import { buildEndpointPath } from '../core/endpoints/buildEndpointPath';
 import { warnIfDeprecated } from '../core/endpoints/deprecationWarning';
+import {
+  describeEndpointMap,
+  type EsiEndpointDescription,
+} from './describeEndpoints';
 import type { EsiDiagnostics } from '../core/EsiDiagnostics';
 import { logInfo } from '../core/logger/clientLog';
 import {
@@ -99,6 +103,17 @@ export abstract class BaseEsiClient<T extends EndpointMap> {
       concurrency,
       def.emptyWhenNoContent === true,
     );
+  }
+
+  /**
+   * Every endpoint this client wraps: its name, HTTP method, ESI path,
+   * whether it needs a token and which scopes, and the arguments its
+   * `withMetadata()` and `withSafeMode()` method takes, in order. For tools
+   * that choose an endpoint at run time, such as the MCP server's
+   * `esi_find_endpoint`.
+   */
+  describeEndpoints(): readonly EsiEndpointDescription[] {
+    return describeEndpointMap(this._endpoints);
   }
 
   // The omitted union stays inline: an alias would be a type the API report

@@ -17,6 +17,7 @@ const ENTRY_POINTS = [
   '../src/client',
   '../src/sde',
   '../src/sde/memory',
+  '../src/mcp',
 ];
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -35,7 +36,7 @@ module.exports = {
             // Any ../src path that is not exactly one of the entry points.
             regex: `^\\.\\./src(?!(?:${allowed})$)(?:/.*)?$`,
             message:
-              'Import from a published entry point (../src, ../src/errors, ../src/client, ../src/sde, ../src/sde/memory, ../src/schemas, ../src/testing), not an internal path: a copied example must compile against the npm package.',
+              'Import from a published entry point (../src, ../src/errors, ../src/client, ../src/sde, ../src/sde/memory, ../src/mcp, ../src/schemas, ../src/testing), not an internal path: a copied example must compile against the npm package.',
           },
         ],
       },

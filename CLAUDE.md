@@ -93,6 +93,8 @@ CI verifies generated types are fresh via `git diff --exit-code`.
 - `src/types/` — Hand-written response types + `generated/esi-spec.generated.ts`
 - `src/sde/` — Static Data Export side module (`./sde`, `./sde/memory`): `ports/`, `domain/<domain>/{types,schemas}.ts`, `providers/{yaml,memory}/`, `ingestion/`, `testing/`, with errors, version, clock and the optional peers at the root; shares no code with the pipeline, and the folders point inward, both enforced by `lint:layers`
 - `src/testing/` — `TestDataFactory` and helpers, the `./testing` sub-path
+- `src/mcp/` — the MCP server for AI agents (`./mcp`, `esi-mcp` command via `bin/esi-mcp.cjs`): `defineTool` records in `tools/{public,character,write}.ts` over the custom clients, `createEsiMcpServer`, paging, error results, environment configuration. A consumer of `src/index.ts` and `src/errors.ts` only, imported by nothing (ARCH-15, `lint:layers`); `@modelcontextprotocol/sdk` is its optional peer. Guide: `guides/MCP.md`
+- `skills/esi-ts-mcp/` — the agent skill shipped in the package for agents using the MCP server; `tests/tdd/mcp/skill.test.ts` keeps it in step with the tools
 - `tests/tdd/` — Unit tests
 - `tests/tdd/helpers/` — Shared test utilities (e.g., `clientErrorTests.ts`)
 - `tests/benchmark/` — Performance benchmark tests

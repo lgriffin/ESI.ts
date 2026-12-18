@@ -39,6 +39,7 @@ import {
 } from '@lgriffin/esi.ts/client';
 import { MemorySdeProvider, type EveType } from '@lgriffin/esi.ts/sde';
 import { MemorySdeProvider as MemoryOnlyProvider } from '@lgriffin/esi.ts/sde/memory';
+import { createEsiMcpServer, allEsiMcpTools } from '@lgriffin/esi.ts/mcp';
 
 import pkg = require('@lgriffin/esi.ts/package.json');
 
@@ -227,6 +228,17 @@ async function main(): Promise<void> {
   assert.equal(
     new MemoryOnlyProvider({ types: [type] }).getType(587)?.name,
     'Rifter',
+  );
+
+  // ./mcp
+  assert.ok(allEsiMcpTools.length > 20);
+  assert.equal(
+    typeof createEsiMcpServer({
+      client: new EsiClient({
+        userAgent: 'consumer-contract/1.0 (ci@example.com)',
+      }),
+    }).connect,
+    'function',
   );
 
   console.log(`require: @lgriffin/esi.ts ${pkg.version} OK`);

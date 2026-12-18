@@ -67,7 +67,7 @@ export const marketEndpoints = {
   getMarketOrders: fromOperation('GetMarketsRegionIdOrders', {
     trailingSlash: true,
     pathParams: ['regionId'],
-    queryParams: { orderType: 'order_type' },
+    queryParams: { orderType: 'order_type', typeId: 'type_id' },
     responseSchema: z.array(MarketOrderSchema),
   }),
   getMarketTypes: fromOperation('GetMarketsRegionIdTypes', {

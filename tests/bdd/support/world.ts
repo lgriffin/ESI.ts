@@ -5,6 +5,7 @@
  * nothing leaks between scenarios. A Given step records what it set up, a
  * When step records what the client returned, and a Then step reads both.
  */
+import type { Client as McpClient } from '@modelcontextprotocol/sdk/client/index.js';
 import type { Esi, ScopeTree } from '../../../src/client';
 import { EsiClient } from '../../../src/EsiClient';
 import type { IStaticDataProvider } from '../../../src/sde/ports/IStaticDataProvider';
@@ -32,6 +33,9 @@ export class World {
 
   /** The mock transport under the runtime (0057-mock-transport.feature), once a Given built it. */
   transport: MockTransport | undefined;
+
+  /** An MCP client connected to the server under test (features/mcp), once a Given built it. */
+  mcp: McpClient | undefined;
 
   /** The SDE provider under test (features/sde), once a Given opened it; closed after the scenario. */
   sde: IStaticDataProvider | undefined;

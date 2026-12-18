@@ -15,6 +15,12 @@
  *   its own files, its peer packages and src/core/ports only, and nothing
  *   under src/ outside src/sde imports it. The rule holds in both directions,
  *   so the SDE can neither reach the pipeline nor be reached by it.
+ * - src/mcp is the MCP server (CHARTER ARCH-15), an application of the
+ *   custom clients rather than a layer of the library. It reaches the
+ *   library through its public entry points only (src/index.ts and
+ *   src/errors.ts), the way a consumer would, and imports zod, the MCP SDK
+ *   (its optional peer) and Node built-ins. Nothing outside src/mcp imports
+ *   it, so the clients never depend on the server.
  * - Inside src/sde the layers point inward as well (Track S Run 12):
  *   domain/ (entity types and schemas) imports only itself and zod; ports/
  *   imports domain/ and the root support files; ingestion/ imports itself and
@@ -55,12 +61,30 @@ const ABOVE_CORE = [
   'testing',
   'client',
   'adapters',
+  'mcp',
 ];
 
 /** Top-level entries of src/ that src/client and src/adapters may not import. */
 const LEGACY = ['clients', 'EsiClient', 'EsiClientBuilder', 'index'];
 
 const PORTS = 'src/core/ports';
+
+/** The MCP server (ARCH-15): a consumer of the entry points, imported by nothing. */
+const MCP = 'src/mcp';
+
+/** The entry points src/mcp may import, as repo-relative paths without extension. */
+const MCP_ENTRIES = ['src/index', 'src/errors'];
+
+/** Packages src/mcp may import: zod and the MCP SDK, its optional peer. */
+const mcpPackage = (specifier) =>
+  specifier === 'zod' ||
+  specifier === '@modelcontextprotocol/sdk' ||
+  specifier.startsWith('@modelcontextprotocol/sdk/') ||
+  specifier.startsWith('node:');
+
+/** Whether a bare specifier is this package's own MCP sub-path. */
+const selfMcp = (specifier) =>
+  specifier === `${SELF}/mcp` || specifier.startsWith(`${SELF}/mcp/`);
 
 /** The side module that shares no code with the pipeline (ARCH-10). */
 const SDE = 'src/sde';
@@ -130,6 +154,13 @@ const messages = {
   sideModule:
     '[layers:sideModule] Nothing outside src/sde may import {{target}}: the SDE shares no code with ' +
     'the pipeline. A bridge belongs in a separate package. See guides/DESIGN-RULES.md#7--layers.',
+  mcp:
+    '[layers:mcp] src/mcp is an application of the custom clients: it imports src/index.ts, ' +
+    'src/errors.ts, its own files, zod, the MCP SDK and Node built-ins only, not {{target}}. ' +
+    'See guides/MCP.md#architecture.',
+  mcpSideModule:
+    '[layers:mcpSideModule] Nothing outside src/mcp may import {{target}}: the library never ' +
+    'depends on its MCP server. See guides/MCP.md#architecture.',
   sdeLayer:
     '[layers:sdeLayer] Inside src/sde, {{layer}} imports {{allowed}} only, not {{target}}. ' +
     'See guides/SDE.md#layers-inside-the-module.',
@@ -166,6 +197,16 @@ function check(importer, specifier, baseline) {
     return relative && within(target, PORTS)
       ? null
       : { messageId: 'generated', target: shown };
+  }
+  if (within(importer, MCP)) {
+    const allowed = relative
+      ? within(target, MCP) ||
+        MCP_ENTRIES.includes(target.replace(/\.(?:[cm]?[jt]s|d\.ts)$/, ''))
+      : mcpPackage(specifier);
+    return allowed ? null : { messageId: 'mcp', target: shown };
+  }
+  if (relative ? within(target, MCP) : selfMcp(specifier)) {
+    return { messageId: 'mcpSideModule', target: shown };
   }
   if (within(importer, SDE)) {
     const allowed = relative
