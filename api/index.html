@@ -1,5 +1,5 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>@lgriffin/esi.ts - EVE Online ESI API Client - v12.5.0</title><link rel="icon" href="assets/favicon.ico"/><meta name="description" content="Documentation for @lgriffin/esi.ts - EVE Online ESI API Client"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script><script async src="assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
-<div class="tsd-toolbar-contents container"><a href="https://github.com/lgriffin/ESI.ts" class="title">@lgriffin/esi.ts - EVE Online ESI API Client - v12.5.0</a>
+<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>@lgriffin/esi.ts - EVE Online ESI API Client - v12.6.0</title><link rel="icon" href="assets/favicon.ico"/><meta name="description" content="Documentation for @lgriffin/esi.ts - EVE Online ESI API Client"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script><script async src="assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="https://github.com/lgriffin/ESI.ts" class="title">@lgriffin/esi.ts - EVE Online ESI API Client - v12.6.0</a>
 <div id="tsd-toolbar-links"><a href="https://github.com/lgriffin/ESI.ts">GitHub</a><a href="https://www.npmjs.com/package/@lgriffin/esi.ts">NPM</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
 <ul role="listbox" id="tsd-search-results"></ul>
 <div id="tsd-search-status" aria-live="polite" aria-atomic="true">
@@ -7,7 +7,7 @@
 <div class="container container-main">
 <div class="col-content">
 <div class="tsd-page-title">
-<h1>@lgriffin/esi.ts - EVE Online ESI API Client - v12.5.0</h1></div>
+<h1>@lgriffin/esi.ts - EVE Online ESI API Client - v12.6.0</h1></div>
 <div class="tsd-panel tsd-typography"><p align="center">
   <img src="https://raw.githubusercontent.com/lgriffin/ESI.ts/master/assets/logo/esi-ts-logo-512.png" alt="ESI.ts logo" width="260">
 </p>
@@ -21,11 +21,14 @@
 <a href="guides/TESTING.md#where-the-suite-stands"><img src="https://img.shields.io/badge/tests-12%2C284%20offline-brightgreen" alt="Tests"></a>
 <a href="https://lgriffin.github.io/ESI.ts/requirements/"><img src="https://img.shields.io/badge/EARS%20requirements-629-blue" alt="EARS requirements"></a>
 <a href="https://www.npmjs.com/package/@lgriffin/esi.ts"><img src="https://img.shields.io/npm/dm/%40lgriffin/esi.ts" alt="npm downloads"></a>
-<a href="https://scorecard.dev/viewer/?uri=github.com/lgriffin/ESI.ts"><img src="https://api.scorecard.dev/projects/github.com/lgriffin/ESI.ts/badge" alt="OpenSSF Scorecard"></a></p>
+<a href="https://scorecard.dev/viewer/?uri=github.com/lgriffin/ESI.ts"><img src="https://api.scorecard.dev/projects/github.com/lgriffin/ESI.ts/badge" alt="OpenSSF Scorecard"></a>
+<a href="https://sonarcloud.io/summary/new_code?id=lgriffin_ESI.ts"><img src="https://sonarcloud.io/api/project_badges/measure?project=lgriffin_ESI.ts&amp;metric=alert_status" alt="Quality Gate Status"></a>
+<a href="https://sonarcloud.io/summary/new_code?id=lgriffin_ESI.ts"><img src="https://sonarcloud.io/api/project_badges/measure?project=lgriffin_ESI.ts&amp;metric=security_rating" alt="Security Rating"></a>
+<a href="https://sonarcloud.io/summary/new_code?id=lgriffin_ESI.ts"><img src="https://sonarcloud.io/api/project_badges/measure?project=lgriffin_ESI.ts&amp;metric=coverage" alt="SonarCloud Coverage"></a></p>
 <p>A TypeScript client for the <a href="https://esi.evetech.net/">EVE Online ESI API</a>, built as an engineered product rather than a generated wrapper. It covers every operation in the ESI OpenAPI specification. Every response is validated at runtime, and caching, rate limiting, retry and pagination follow the rules ESI actually enforces. The claims on this page are backed by a test suite that is itself tested.</p>
 <p><strong>Documentation site: <a href="https://lgriffin.github.io/ESI.ts/">lgriffin.github.io/ESI.ts</a></strong>, with these guides, a page for every runnable example, and the <a href="https://lgriffin.github.io/ESI.ts/api/">API reference</a> generated from the TSDoc. The <a href="https://lgriffin.github.io/ESI.ts/requirements/">requirements dashboard</a> lists every EARS requirement the client is held to, the scenarios that prove it and its verdict, and how to write a new one.</p>
 <blockquote>
-<p><strong>Release line.</strong> Version <!-- metric:version -->12.5.0<!-- /metric --> <!-- x-release-please-version -->
+<p><strong>Release line.</strong> Version <!-- metric:version -->12.6.0<!-- /metric --> <!-- x-release-please-version -->
 is current on npm. 12.0 corrects five list methods and their detail schemas to the shapes ESI actually sends, which changes their return types; nothing else breaks. The 10.x line stays available for Node 18 and 20. <a href="media/USAGE.md#10-what-1200-changes">What 12.0 changes</a> · <a href="media/USAGE.md#9-what-1100-changes">What 11.0 changed</a> · <a href="media/CHANGELOG.md">Changelog</a></p>
 </blockquote>
 <h2 id="install" class="tsd-anchor-link">Install<a href="#install" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -107,7 +110,7 @@ is current on npm. 12.0 corrects five list methods and their detail schemas to t
 </tbody>
 </table>
 <h2 id="the-engineering-stance" class="tsd-anchor-link">The engineering stance<a href="#the-engineering-stance" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>The project is run to a written <a href="media/CHARTER.md">engineering charter</a>. It has <!-- metric:charterRequirements -->70<!-- /metric --> numbered requirements, each in the same EARS form as the test specification, and each with a status that says whether a machine enforces it: <!-- metric:charterEnforced -->55<!-- /metric --> are <strong>Enforced</strong>, <!-- metric:charterPractised -->6<!-- /metric --> Practised, <!-- metric:charterPartial -->8<!-- /metric --> Partial and <!-- metric:charterGap -->1<!-- /metric --> Gap. A gap is recorded, never hidden. Seven positions explain most of the choices:</p>
+<p>The project is run to a written <a href="media/CHARTER.md">engineering charter</a>. It has <!-- metric:charterRequirements -->71<!-- /metric --> numbered requirements, each in the same EARS form as the test specification, and each with a status that says whether a machine enforces it: <!-- metric:charterEnforced -->56<!-- /metric --> are <strong>Enforced</strong>, <!-- metric:charterPractised -->6<!-- /metric --> Practised, <!-- metric:charterPartial -->8<!-- /metric --> Partial and <!-- metric:charterGap -->1<!-- /metric --> Gap. A gap is recorded, never hidden. Seven positions explain most of the choices:</p>
 <ol>
 <li><strong>The custom clients are the product.</strong> ESI.ts is a library of hand-written, curated domain clients. Method names, argument shapes, wire fixes and validation strictness are product decisions. Generation serves the clients and never replaces them, and a gate fails any change that deprecates one (<a href="media/CLIENT-ARCHITECTURE.md">Client architecture</a>).</li>
 <li><strong>The OpenAPI spec is upstream.</strong> Types, cache TTLs, rate-limit groups, scopes and <!-- metric:operations -->235<!-- /metric --> typed operations are generated from it, and CI fails when they go stale. Drift reports keep the hand-written code honest against it.</li>
@@ -145,7 +148,7 @@ is current on npm. 12.0 corrects five list methods and their detail schemas to t
 </tr>
 <tr>
 <td>Executable specification</td>
-<td><!-- metric:requirements -->1,000<!-- /metric --> EARS requirements, <!-- metric:scenarios -->1,285<!-- /metric --> scenarios, <!-- metric:featureFiles -->97<!-- /metric --> feature files</td>
+<td><!-- metric:requirements -->1,021<!-- /metric --> EARS requirements, <!-- metric:scenarios -->1,318<!-- /metric --> scenarios, <!-- metric:featureFiles -->98<!-- /metric --> feature files</td>
 <td><code>npm run ears</code></td>
 </tr>
 <tr>
@@ -180,7 +183,7 @@ is current on npm. 12.0 corrects five list methods and their detail schemas to t
 </tr>
 <tr>
 <td>CI</td>
-<td>One required check (<code>ci-success</code>) over the full matrix; 28 workflows, 17 of them scheduled</td>
+<td>One required check (<code>ci-success</code>) over the full matrix; 29 workflows, 18 of them scheduled; <a href="https://sonarcloud.io/project/overview?id=lgriffin_ESI.ts">SonarCloud</a> analyses every pull request and master with coverage</td>
 <td><a href="media/QUALITY-GATES.md">QUALITY-GATES.md</a></td>
 </tr>
 <tr>
@@ -228,6 +231,10 @@ is current on npm. 12.0 corrects five list methods and their detail schemas to t
 <td><code>@lgriffin/esi.ts/sde/memory</code></td>
 <td><code>MemorySdeProvider</code> alone, with no file-system or parser code, for browsers and bundles</td>
 </tr>
+<tr>
+<td><code>@lgriffin/esi.ts/mcp</code></td>
+<td>An MCP server over the custom clients for AI agents, the <code>esi-mcp</code> command, and an agent skill (<a href="media/MCP.md">guide</a>)</td>
+</tr>
 </tbody>
 </table>
 <pre><code class="typescript"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">MarketOrderSchema</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@lgriffin/esi.ts/schemas&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">EsiError</span><span class="hl-1">, </span><span class="hl-4">isRetryable</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@lgriffin/esi.ts/errors&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">SdeDataProvider</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@lgriffin/esi.ts/sde&#39;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">createConsoleLogger</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&#39;@lgriffin/esi.ts&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">log</span><span class="hl-1"> = </span><span class="hl-0">createConsoleLogger</span><span class="hl-1">(</span><span class="hl-2">&#39;info&#39;</span><span class="hl-1">);</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">sdeData</span><span class="hl-1"> = </span><span class="hl-4">SdeDataProvider</span><span class="hl-1">.</span><span class="hl-0">fromDirectory</span><span class="hl-1">(</span><span class="hl-2">&#39;./sde-data&#39;</span><span class="hl-1">);</span><br/><span class="hl-4">log</span><span class="hl-1">.</span><span class="hl-0">info</span><span class="hl-1">(</span><span class="hl-2">`Type 34: </span><span class="hl-5">${</span><span class="hl-4">sdeData</span><span class="hl-8">.</span><span class="hl-0">getType</span><span class="hl-8">(</span><span class="hl-9">34</span><span class="hl-8">)?.</span><span class="hl-4">name</span><span class="hl-5">}</span><span class="hl-2">`</span><span class="hl-1">); </span><span class="hl-7">// Type 34: Tritanium</span><br/><span class="hl-4">sdeData</span><span class="hl-1">.</span><span class="hl-0">close</span><span class="hl-1">();</span>
@@ -270,6 +277,10 @@ is current on npm. 12.0 corrects five list methods and their detail schemas to t
 <tr>
 <td><a href="media/LOGGING.md">Logging</a></td>
 <td><code>ILogger</code>, per-client loggers, pino, <code>ESI_LOG_LEVEL</code></td>
+</tr>
+<tr>
+<td><a href="media/MCP.md">MCP server for agents</a></td>
+<td>The <code>esi-mcp</code> command, its tools and settings, the agent skill, embedding the server</td>
 </tr>
 <tr>
 <td><a href="media/SDE.md">Static data (SDE)</a></td>
@@ -352,7 +363,7 @@ is current on npm. 12.0 corrects five list methods and their detail schemas to t
 </tbody>
 </table>
 <h2 id="examples" class="tsd-anchor-link">Examples<a href="#examples" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p><code>examples/</code> has <!-- metric:examples -->58<!-- /metric --> runnable scripts, each with an npm script. The public ones run against live ESI every night, and a failure opens an issue.</p>
+<p><code>examples/</code> has <!-- metric:examples -->59<!-- /metric --> runnable scripts, each with an npm script. The public ones run against live ESI every night, and a failure opens an issue.</p>
 <pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">example:status</span><span class="hl-1">      </span><span class="hl-7"># quickest smoke test, no token</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">example:market</span><span class="hl-1">      </span><span class="hl-7"># prices and history</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">example:streaming</span><span class="hl-1">   </span><span class="hl-7"># stream* over a large region</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">example</span><span class="hl-1">             </span><span class="hl-7"># full character profile (ESI_ACCESS_TOKEN)</span>
 </code><button type="button">Copy</button></pre>
 
@@ -400,7 +411,7 @@ is current on npm. 12.0 corrects five list methods and their detail schemas to t
 <li><a href="#license"><span>License</span></a></li></ul></div></details></div>
 <div class="site-menu">
 <nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://esi.evetech.net/ui/">ESI Documentation</a><a href="https://www.eveonline.com/">EVE Online</a><a href="https://github.com/lgriffin/ESI.ts" class="tsd-nav-link">GitHub</a><a href="https://www.npmjs.com/package/@lgriffin/esi.ts" class="tsd-nav-link">NPM</a></nav>
-<nav class="tsd-navigation"><a href="modules.html">@lgriffin/esi.ts - EVE Online ESI API Client - v12.5.0</a>
+<nav class="tsd-navigation"><a href="modules.html">@lgriffin/esi.ts - EVE Online ESI API Client - v12.6.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div><footer>
 <p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
