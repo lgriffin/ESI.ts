@@ -3,4 +3,4 @@
  * kept in step by release-please (`extra-files` in release-please-config.json).
  * `tests/tdd/mcp/version.test.ts` fails if it drifts from package.json.
  */
-export const MCP_SERVER_VERSION = '12.5.0'; // x-release-please-version
+export const MCP_SERVER_VERSION = '12.6.0'; // x-release-please-version
