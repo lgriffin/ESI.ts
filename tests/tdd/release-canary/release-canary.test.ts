@@ -17,9 +17,11 @@ import {
   CheckResult,
   RELEASE_ASSET_PATTERNS,
   ReleaseCanaryError,
+  SUBPATH_PEERS,
   assetIdentitySpec,
   canaryProblems,
   isVerified,
+  peerInstallSpec,
   renderCanaryReport,
   versionFrom,
 } from '../../../scripts/release/release-canary-core';
@@ -52,6 +54,35 @@ describe('versionFrom', () => {
       expect(() => versionFrom(input)).toThrow(ReleaseCanaryError);
     },
   );
+});
+
+describe('peerInstallSpec', () => {
+  const sdk = '@modelcontextprotocol/sdk';
+
+  it('takes the range from the published manifest', () => {
+    const manifest = { peerDependencies: { [sdk]: '>=1.32.0 <2' } };
+    expect(peerInstallSpec(manifest, sdk)).toBe(`${sdk}@>=1.32.0 <2`);
+  });
+
+  it.each([null, {}, { peerDependencies: {} }])(
+    'refuses manifest %j, which declares no such peer',
+    (manifest) => {
+      expect(() => peerInstallSpec(manifest, sdk)).toThrow(ReleaseCanaryError);
+    },
+  );
+
+  it('names only peers this package declares, for sub-paths it exports', () => {
+    const manifest = JSON.parse(
+      readFileSync(path.join(__dirname, '../../../package.json'), 'utf8'),
+    ) as {
+      exports: Record<string, unknown>;
+      peerDependencies: Record<string, string>;
+    };
+    for (const [subpath, peer] of Object.entries(SUBPATH_PEERS)) {
+      expect(manifest.exports).toHaveProperty([subpath]);
+      expect(manifest.peerDependencies).toHaveProperty([peer]);
+    }
+  });
 });
 
 describe('assetIdentitySpec', () => {

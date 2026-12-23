@@ -32,9 +32,11 @@ import {
   CheckResult,
   RELEASE_ASSET_PATTERNS,
   ReleaseCanaryError,
+  SUBPATH_PEERS,
   assetIdentitySpec,
   canaryProblems,
   isVerified,
+  peerInstallSpec,
   renderCanaryReport,
   versionFrom,
 } from './release-canary-core';
@@ -255,6 +257,60 @@ function verifyReleaseAssets(
   };
 }
 
+/**
+ * The `subpaths` check, as a consumer meets it: the sub-paths that need no
+ * optional peer load from the plain install, before any peer is added, and
+ * the rest load once their peer is there.
+ */
+function probeSubpaths(consumer: string, env: NodeJS.ProcessEnv): CheckResult {
+  const plain = DOCUMENTED_SUBPATHS.filter((s) => !(s in SUBPATH_PEERS));
+  const withPeer = DOCUMENTED_SUBPATHS.filter((s) => s in SUBPATH_PEERS);
+
+  const probe = runRuntimeProbe(consumer, PACKAGE_NAME, plain);
+  if (!probe.ok) {
+    return {
+      check: 'subpaths',
+      ok: false,
+      detail: firstLine(probe.output, 'no output'),
+    };
+  }
+
+  const manifestFile = path.join(
+    consumer,
+    'node_modules',
+    PACKAGE_NAME,
+    'package.json',
+  );
+  let specs: string[];
+  try {
+    const manifest: unknown = JSON.parse(readFileSync(manifestFile, 'utf8'));
+    specs = withPeer.map((s) => peerInstallSpec(manifest, SUBPATH_PEERS[s]!));
+  } catch (err) {
+    return { check: 'subpaths', ok: false, detail: (err as Error).message };
+  }
+  const install = run(
+    'npm',
+    ['install', ...specs, '--no-audit', '--no-fund'],
+    consumer,
+    env,
+  );
+  if (!install.ok) {
+    return {
+      check: 'subpaths',
+      ok: false,
+      detail: `cannot install ${specs.join(', ')}: ${firstLine(install.output, 'no output')}`,
+    };
+  }
+  const peerProbe = runRuntimeProbe(consumer, PACKAGE_NAME, withPeer);
+  return {
+    check: 'subpaths',
+    ok: peerProbe.ok,
+    detail: peerProbe.ok
+      ? `${plain.length} sub-paths load from the plain install, ${withPeer.join(', ')} with ${specs.join(', ')}`
+      : firstLine(peerProbe.output, 'no output'),
+  };
+}
+
 function main(): void {
   const version = versionFrom(
     flag('version') ??
@@ -347,16 +403,7 @@ function main(): void {
         detail: firstLine(signatures.output, 'no output'),
       });
 
-      const probe = runRuntimeProbe(
-        consumer,
-        PACKAGE_NAME,
-        DOCUMENTED_SUBPATHS,
-      );
-      results.push({
-        check: 'subpaths',
-        ok: probe.ok,
-        detail: firstLine(probe.output, 'no output'),
-      });
+      results.push(probeSubpaths(consumer, npmEnv));
 
       if (skipLive) {
         results.push({
