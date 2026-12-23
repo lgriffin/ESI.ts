@@ -38,6 +38,7 @@ import { MemorySdeProvider } from '../../src/sde/providers/memory/MemorySdeProvi
 import { SdeDataProvider } from '../../src/sde/providers/yaml/SdeDataProvider';
 import { describeProperty } from './support/property';
 import {
+  FAMILIES,
   ask,
   mutate,
   oracle,
@@ -121,12 +122,37 @@ function providerProperty(load: Loader) {
   });
 }
 
+/**
+ * Some seeds never draw a search that matches more records than its limit, so
+ * the 'ignores the search limit' mutant survived (seed 165456520). Two types
+ * match this search and its limit is one, so every run cuts a result short.
+ */
+function searchCutShort(): { set: SdeDataSet; queries: Query[] } {
+  const rows = Object.fromEntries(
+    FAMILIES.map((family) => [family, []]),
+  ) as unknown as SdeDataSet['rows'];
+  rows.types = [1, 2].map((typeId) => ({
+    typeId,
+    name: 'abc',
+    groupId: 1,
+    marketGroupId: null,
+    published: true,
+  }));
+  return {
+    set: { data: rows as unknown as SdeDataSet['data'], rows },
+    queries: [
+      { kind: 'search', method: 'searchTypesByName', query: 'abc', limit: 1 },
+    ],
+  };
+}
+
 describeProperty<Loader>({
   name: 'MemorySdeProvider answers every lookup as the naive oracle over its arrays',
   file: __filename,
   subject: () => loadMemory,
   mutants: mutantsOf(loadMemory),
   property: providerProperty,
+  examples: [[searchCutShort()]],
 });
 
 describeProperty<Loader>({
@@ -135,5 +161,6 @@ describeProperty<Loader>({
   subject: () => loadDirectory,
   mutants: mutantsOf(loadDirectory),
   property: providerProperty,
+  examples: [[searchCutShort()]],
   timeoutMs: 60_000,
 });
