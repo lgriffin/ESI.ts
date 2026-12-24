@@ -32,9 +32,11 @@ import {
   CheckResult,
   RELEASE_ASSET_PATTERNS,
   ReleaseCanaryError,
+  SUBPATH_PEERS,
   assetIdentitySpec,
   canaryProblems,
   isVerified,
+  peerRange,
   renderCanaryReport,
   versionFrom,
 } from './release-canary-core';
@@ -255,6 +257,74 @@ function verifyReleaseAssets(
   };
 }
 
+/**
+ * The `subpaths` check, as a consumer meets it: the sub-paths that need no
+ * optional peer load from the plain install, before any peer is added, and
+ * the rest load once their peer is there.
+ */
+function probeSubpaths(consumer: string, env: NodeJS.ProcessEnv): CheckResult {
+  const plain = DOCUMENTED_SUBPATHS.filter((s) => !(s in SUBPATH_PEERS));
+  const withPeer = DOCUMENTED_SUBPATHS.filter((s) => s in SUBPATH_PEERS);
+
+  const probe = runRuntimeProbe(consumer, PACKAGE_NAME, plain);
+  if (!probe.ok) {
+    return {
+      check: 'subpaths',
+      ok: false,
+      detail: firstLine(probe.output, 'no output'),
+    };
+  }
+
+  // The peers go into the consumer's package.json, not onto the npm command
+  // line: a range such as `>=1 <2` is redirection to the shell `run` needs on
+  // Windows.
+  const consumerFile = path.join(consumer, 'package.json');
+  const peers: Record<string, string> = {};
+  try {
+    const published: unknown = JSON.parse(
+      readFileSync(
+        path.join(consumer, 'node_modules', PACKAGE_NAME, 'package.json'),
+        'utf8',
+      ),
+    );
+    for (const subpath of withPeer) {
+      const peer = SUBPATH_PEERS[subpath]!;
+      peers[peer] = peerRange(published, peer);
+    }
+    const project = JSON.parse(readFileSync(consumerFile, 'utf8')) as {
+      dependencies?: Record<string, string>;
+    };
+    project.dependencies = { ...project.dependencies, ...peers };
+    writeFileSync(consumerFile, `${JSON.stringify(project, null, 2)}\n`);
+  } catch (err) {
+    return { check: 'subpaths', ok: false, detail: (err as Error).message };
+  }
+  const added = Object.entries(peers)
+    .map(([peer, range]) => `${peer}@${range}`)
+    .join(', ');
+  const install = run(
+    'npm',
+    ['install', '--no-audit', '--no-fund'],
+    consumer,
+    env,
+  );
+  if (!install.ok) {
+    return {
+      check: 'subpaths',
+      ok: false,
+      detail: `cannot install ${added}: ${firstLine(install.output, 'no output')}`,
+    };
+  }
+  const peerProbe = runRuntimeProbe(consumer, PACKAGE_NAME, withPeer);
+  return {
+    check: 'subpaths',
+    ok: peerProbe.ok,
+    detail: peerProbe.ok
+      ? `${plain.length} sub-paths load from the plain install, ${withPeer.join(', ')} with ${added}`
+      : firstLine(peerProbe.output, 'no output'),
+  };
+}
+
 function main(): void {
   const version = versionFrom(
     flag('version') ??
@@ -347,16 +417,7 @@ function main(): void {
         detail: firstLine(signatures.output, 'no output'),
       });
 
-      const probe = runRuntimeProbe(
-        consumer,
-        PACKAGE_NAME,
-        DOCUMENTED_SUBPATHS,
-      );
-      results.push({
-        check: 'subpaths',
-        ok: probe.ok,
-        detail: firstLine(probe.output, 'no output'),
-      });
+      results.push(probeSubpaths(consumer, npmEnv));
 
       if (skipLive) {
         results.push({

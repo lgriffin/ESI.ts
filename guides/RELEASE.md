@@ -199,6 +199,8 @@ Everything above the publish step checks what CI built. `post-publish-canary.yml
 | `subpaths`   | every documented sub-path loads under both `require` and `import`                     |
 | `live`       | one real call to public ESI returns data                                              |
 
+`./mcp` needs the optional peer `@modelcontextprotocol/sdk`. The canary first loads every other sub-path from the plain install, then adds that peer at the range the published manifest declares and loads `./mcp`. A new sub-path that needs an optional peer goes in `SUBPATH_PEERS` in `scripts/release/release-canary-core.ts`.
+
 A check that did not report, or was skipped, counts as a failure — "we did not look" must not read the same as "we looked and it was fine". A failure opens one issue per version, labelled `release-verification`, and re-running comments on it rather than opening another.
 
 Run it by hand against any published version:

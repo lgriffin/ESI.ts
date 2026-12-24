@@ -12,7 +12,8 @@
  *
  *   registry     the exact version is served, and its tarball resolves
  *   signatures   npm's registry signature and provenance attestation verify
- *   subpaths     every documented sub-path loads under both require and import
+ *   subpaths     every documented sub-path loads under both require and import;
+ *                one that needs an optional peer loads once that peer is added
  *   live         one real call to public ESI returns data
  *   assets       the GitHub release assets (tarball, SBOM, bundles) check
  *                against checksums.txt, verify under cosign's keyless
@@ -57,6 +58,29 @@ export interface CheckResult {
 }
 
 export class ReleaseCanaryError extends Error {}
+
+/** Sub-paths that load only once a consumer has added an optional peer. */
+export const SUBPATH_PEERS: Readonly<Record<string, string>> = {
+  './mcp': '@modelcontextprotocol/sdk',
+};
+
+/**
+ * The range to install a sub-path's optional peer at: the one the published
+ * manifest declares, not the one on this branch. A manifest that does not
+ * declare it is a broken release, not a reason to guess.
+ */
+export function peerRange(manifest: unknown, peer: string): string {
+  const peers = (
+    manifest as { peerDependencies?: Record<string, unknown> } | null
+  )?.peerDependencies;
+  const range = peers?.[peer];
+  if (typeof range !== 'string' || range === '') {
+    throw new ReleaseCanaryError(
+      `The published manifest declares no peer dependency on ${peer}.`,
+    );
+  }
+  return range;
+}
 
 /**
  * The version to verify, from a tag like `v10.1.0` or a bare `10.1.0`.
