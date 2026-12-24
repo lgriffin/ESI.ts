@@ -65,11 +65,11 @@ export const SUBPATH_PEERS: Readonly<Record<string, string>> = {
 };
 
 /**
- * What to `npm install` for a sub-path's optional peer, at the range the
- * published manifest declares rather than the one on this branch. A manifest
- * that does not declare it is a broken release, not a reason to guess.
+ * The range to install a sub-path's optional peer at: the one the published
+ * manifest declares, not the one on this branch. A manifest that does not
+ * declare it is a broken release, not a reason to guess.
  */
-export function peerInstallSpec(manifest: unknown, peer: string): string {
+export function peerRange(manifest: unknown, peer: string): string {
   const peers = (
     manifest as { peerDependencies?: Record<string, unknown> } | null
   )?.peerDependencies;
@@ -79,7 +79,7 @@ export function peerInstallSpec(manifest: unknown, peer: string): string {
       `The published manifest declares no peer dependency on ${peer}.`,
     );
   }
-  return `${peer}@${range}`;
+  return range;
 }
 
 /**

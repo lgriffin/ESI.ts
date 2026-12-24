@@ -21,7 +21,7 @@ import {
   assetIdentitySpec,
   canaryProblems,
   isVerified,
-  peerInstallSpec,
+  peerRange,
   renderCanaryReport,
   versionFrom,
 } from '../../../scripts/release/release-canary-core';
@@ -56,18 +56,18 @@ describe('versionFrom', () => {
   );
 });
 
-describe('peerInstallSpec', () => {
+describe('peerRange', () => {
   const sdk = '@modelcontextprotocol/sdk';
 
   it('takes the range from the published manifest', () => {
     const manifest = { peerDependencies: { [sdk]: '>=1.32.0 <2' } };
-    expect(peerInstallSpec(manifest, sdk)).toBe(`${sdk}@>=1.32.0 <2`);
+    expect(peerRange(manifest, sdk)).toBe('>=1.32.0 <2');
   });
 
   it.each([null, {}, { peerDependencies: {} }])(
     'refuses manifest %j, which declares no such peer',
     (manifest) => {
-      expect(() => peerInstallSpec(manifest, sdk)).toThrow(ReleaseCanaryError);
+      expect(() => peerRange(manifest, sdk)).toThrow(ReleaseCanaryError);
     },
   );
 
