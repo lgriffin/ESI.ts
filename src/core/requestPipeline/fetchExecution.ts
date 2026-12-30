@@ -123,9 +123,7 @@ function redirectRefused(
  * after this function returns, when a stalled or reset stream would no longer
  * be under the timeout or classed as a network failure.
  */
-async function bufferBody(response: Response): Promise<void> {
-  if (typeof response.text !== 'function') return;
-  const text = await response.text();
+function replayBody(response: Response, text: string): void {
   Object.defineProperties(response, {
     text: { value: () => Promise.resolve(text), configurable: true },
     json: {
@@ -153,7 +151,10 @@ async function fetchWithTimeout(
     const response = await client.getFetch()(url, options);
     // The timeout covers the body as well as the headers, and a body that
     // fails to arrive is a network failure, not a malformed response.
-    await bufferBody(response);
+    // Read here rather than in an async helper: every request takes this path.
+    if (typeof response.text === 'function') {
+      replayBody(response, await response.text());
+    }
     return response;
   } catch (err) {
     // A transport that already speaks the SDK's error language (a test
