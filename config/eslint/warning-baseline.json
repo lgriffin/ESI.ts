@@ -187,9 +187,6 @@
       "sonarjs/no-nested-conditional": 5,
       "sonarjs/no-nested-template-literals": 7
     },
-    "scripts/spec/spec-response-schemas-core.ts": {
-      "@typescript-eslint/no-unnecessary-type-assertion": 1
-    },
     "scripts/spec/spec-scope-tree.ts": {
       "sonarjs/no-nested-conditional": 2,
       "sonarjs/no-nested-template-literals": 2
