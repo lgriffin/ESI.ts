@@ -370,9 +370,22 @@ export class RateLimiter implements IRateLimiter {
     if (this.isTestMode) return;
 
     this.cleanupStaleUsers();
-    await this.waitOutGroupBlock(templatePath, method, requestHeaders);
-    await this.waitOnErrorLimit(this.resolveErrorLimit(requestHeaders));
-    await this.decelerate(this.getBucket(templatePath, method, requestHeaders));
+    // Await only when there is something to wait for: every request passes
+    // here, and each needless async step costs it a promise and a microtask.
+    if (
+      this.getBucket(templatePath, method, requestHeaders).blockedUntil >
+      this.now()
+    ) {
+      await this.waitOutGroupBlock(templatePath, method, requestHeaders);
+    }
+    const errorDelay = this.errorLimitDelay(
+      this.resolveErrorLimit(requestHeaders),
+    );
+    if (errorDelay !== undefined) await this.wait(errorDelay);
+    const slowdown = this.decelerationDelay(
+      this.getBucket(templatePath, method, requestHeaders),
+    );
+    if (slowdown !== undefined) await this.wait(slowdown);
     await this.enforceMinDelay();
   }
 
@@ -425,8 +438,11 @@ export class RateLimiter implements IRateLimiter {
     }
   }
 
-  /** Slow down when the legacy error budget is low; wait it out when spent. */
-  private async waitOnErrorLimit(errorLimit: ErrorLimitState): Promise<void> {
+  /**
+   * How long to slow down when the legacy error budget is low, or to wait it
+   * out when spent; undefined when there is no need to wait.
+   */
+  private errorLimitDelay(errorLimit: ErrorLimitState): number | undefined {
     if (errorLimit.remain <= 10 && errorLimit.remain > 0) {
       const resetMs = errorLimit.reset * 1000;
       const delay = Math.min(resetMs, 5000);
@@ -436,7 +452,7 @@ export class RateLimiter implements IRateLimiter {
           `[ESI Rate Limit] Legacy error limit low (${errorLimit.remain}), waiting ${delay}ms`,
           { errorLimitRemain: errorLimit.remain },
         );
-        await this.wait(delay);
+        return delay;
       }
     } else if (errorLimit.remain <= 0 && errorLimit.reset > 0) {
       const waitTime = errorLimit.reset * 1000;
@@ -445,13 +461,14 @@ export class RateLimiter implements IRateLimiter {
         `[ESI Rate Limit] Legacy error limit exhausted, waiting ${Math.ceil(waitTime / 1000)}s`,
         { errorLimitReset: errorLimit.reset },
       );
-      await this.wait(waitTime);
+      return waitTime;
     }
+    return undefined;
   }
 
-  /** Wait 1s on an empty bucket; add a delay as it nears empty. */
-  private async decelerate(bucket: GroupBucket): Promise<void> {
-    if (bucket.remaining < 0 || bucket.limit <= 0) return;
+  /** 1s on an empty bucket, a growing delay as it nears empty, else undefined. */
+  private decelerationDelay(bucket: GroupBucket): number | undefined {
+    if (bucket.remaining < 0 || bucket.limit <= 0) return undefined;
     const ratio = bucket.remaining / bucket.limit;
 
     if (bucket.remaining <= 0) {
@@ -460,13 +477,12 @@ export class RateLimiter implements IRateLimiter {
         `[ESI Rate Limit] Group '${bucket.group}' token bucket empty, waiting 1s`,
         { group: bucket.group },
       );
-      await this.wait(1000);
-    } else if (ratio <= this.decelerationThreshold) {
-      const extraDelay = Math.ceil(
-        (1 - ratio / this.decelerationThreshold) * 1000,
-      );
-      await this.wait(extraDelay);
+      return 1000;
     }
+    if (ratio <= this.decelerationThreshold) {
+      return Math.ceil((1 - ratio / this.decelerationThreshold) * 1000);
+    }
+    return undefined;
   }
 
   /**
