@@ -2,30 +2,6 @@
   "_comment": "Advisories reviewed and accepted as known risk. Keyed by GHSA id. Every entry needs a reason and an expires date (YYYY-MM-DD) so acceptance is revisited rather than becoming permanent. An expired entry is a hard failure, not a silent pass — renew it deliberately or fix the advisory. An entry with \"devOnly\": true stops being accepted by --check once a production dependency reaches the advisory (npm audit --omit=dev). Consumed by scripts/quality/audit-check.ts.",
   "exceptions": [
     {
-      "ghsa": "GHSA-vfj7-8cjw-p6xm",
-      "package": "braces",
-      "severity": "high",
-      "reason": "No upstream fix exists: braces 3.0.3 is the latest release and every version is affected. It reaches this repo only through tsd 0.33.0 (the latest) -> globby 11 -> fast-glob -> micromatch, a devDependency that is never installed for package consumers. The only input it expands is the fixed pattern in the test:types script ('tests/typetests/*.test-d.ts'), so no attacker-controlled pattern reaches it. Revisit when braces or tsd ships a fix.",
-      "expires": "2027-01-03",
-      "devOnly": true
-    },
-    {
-      "ghsa": "GHSA-hp3w-g68c-fv3c",
-      "package": "sprintf-js",
-      "severity": "moderate",
-      "reason": "No upstream fix exists: sprintf-js 1.1.3 is the latest release and every version is affected. It reaches this repo only through argparse 1.0.10, which @rushstack/ts-command-line (via @microsoft/api-extractor, used by tsup's dts build) and js-yaml 3 (via babel-plugin-istanbul's config loader) pin; both are devDependencies never installed for package consumers, and neither formats attacker-controlled precision specifiers (argparse formats its own help text). Revisit when argparse 1.x drops sprintf-js or rushstack moves to argparse 2.",
-      "expires": "2027-01-07",
-      "devOnly": true
-    },
-    {
-      "ghsa": "GHSA-gcqx-w48m-w2h4",
-      "package": "deepmerge",
-      "severity": "low",
-      "reason": "No upstream fix exists: deepmerge 4.3.1 is the latest release and every version from 4.2.0 is affected; npm's only offered remedy is a downgrade to jest 25. It reaches this repo only through jest-config (jest 30, ts-jest, jest-cucumber), devDependencies never installed for package consumers. jest-config merges only this repo's own checked-in Jest configs, so no attacker-controlled object reaches mergeObject(). Revisit when deepmerge ships a fix or jest-config drops it.",
-      "expires": "2027-01-29",
-      "devOnly": true
-    },
-    {
       "ghsa": "GHSA-g3hv-75wg-m249",
       "package": "minimatch",
       "severity": "moderate",
@@ -34,18 +10,10 @@
       "devOnly": true
     },
     {
-      "ghsa": "GHSA-fc5q-39xc-vjpf",
-      "package": "picomatch",
-      "severity": "high",
-      "reason": "No upstream fix exists: picomatch 4.0.7 is the latest release and every version up to it is affected (ReDoS through single-branch repeated extglobs); npm's only offered remedies are downgrades (jest 30.2, knip 3, lint-staged 16.3, tsup 8.2, tsd 0.11, typescript-eslint 8.47.0). It reaches this repo only through devDependencies never installed for package consumers (npm audit --omit=dev is clean): jest's haste map and watch tooling, ts-jest, knip, lint-staged, tsup and typescript-eslint via tinyglobby/fdir, tsd via globby/fast-glob/micromatch, and @parcel/watcher. Every pattern they compile comes from this repo's own checked-in configs, scripts and staged file paths, so no attacker-controlled extglob reaches the matcher. Revisit when picomatch ships a fix.",
-      "expires": "2027-02-18",
-      "devOnly": true
-    },
-    {
       "ghsa": "GHSA-c859-jr93-m5j4",
       "package": "minimatch",
       "severity": "moderate",
-      "reason": "Fixed only in minimatch 11 (package.json overrides move every other copy to 11.0.10). typedoc 0.28.20 (the latest) is the exception: it calls Minimatch.prototype.matchOne, which minimatch 11 removed, so overrides pin typedoc's own copy to 10.2.6, the last 10.x release, which is still affected. typedoc is a devDependency never installed for package consumers, and the only patterns it compiles are this repo's own typedoc.json entry points and excludes; nothing passes attacker-controlled text through minimatch.escape(). Revisit when typedoc supports minimatch 11, together with GHSA-g3hv-75wg-m249.",
+      "reason": "Fixed only in minimatch 11 (package.json overrides move every other copy to 11.0.31). typedoc 0.28.20 (the latest) is the exception: it calls Minimatch.prototype.matchOne, which minimatch 11 removed, so overrides pin typedoc's own copy to 10.2.6, the last 10.x release, which is still affected. typedoc is a devDependency never installed for package consumers, and the only patterns it compiles are this repo's own typedoc.json entry points and excludes; nothing passes attacker-controlled text through minimatch.escape(). Revisit when typedoc supports minimatch 11, together with GHSA-g3hv-75wg-m249.",
       "expires": "2027-03-02",
       "devOnly": true
     }
