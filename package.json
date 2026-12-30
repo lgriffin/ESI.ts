@@ -448,7 +448,7 @@
     "esbuild": "$esbuild",
     "uuid": "~11.1.1",
     "fast-uri": "^3.1.9",
-    "minimatch": "^11.0.10",
+    "minimatch": "^11.0.25",
     "glob": "^14.0.7",
     "cross-spawn": "^7.1.2",
     "semver@<6": "^5.7.3",
